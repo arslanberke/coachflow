@@ -9,12 +9,13 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
-import { useStudentHistory } from '@/features/lessons/hooks/use-lessons';
+import { useStudentHistory, useUpdateLessonNotes } from '@/features/lessons/hooks/use-lessons';
 import { useCreatePackage, useStudentPackages } from '@/features/packages/hooks/use-packages';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import { useStudents } from '@/features/students/hooks/use-students';
 import { showAlert } from '@/lib/alert';
 import { formatDateTime } from '@/lib/dates';
+import type { Lesson } from '@/types';
 
 const packageSchema = z.object({
   totalLessons: z
@@ -154,14 +155,7 @@ function LessonHistory({ studentId }: { studentId: string | undefined }) {
     <View>
       <Text className="mb-2 text-lg font-semibold text-ink">Lesson history</Text>
       {(history ?? []).map((lesson) => (
-        <Card key={lesson.id} className="mb-2">
-          <Text className="text-base font-semibold text-ink">
-            {formatDateTime(lesson.startsAt)}
-          </Text>
-          {lesson.location && (
-            <Text className="text-sm text-ink-secondary">{lesson.location}</Text>
-          )}
-        </Card>
+        <HistoryCard key={lesson.id} lesson={lesson} />
       ))}
       {(history ?? []).length === 0 && (
         <Card>
@@ -171,5 +165,63 @@ function LessonHistory({ studentId }: { studentId: string | undefined }) {
         </Card>
       )}
     </View>
+  );
+}
+
+/** One completed lesson with the coach's note, editable in place. */
+function HistoryCard({ lesson }: { lesson: Lesson }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [draft, setDraft] = useState(lesson.notes ?? '');
+  const updateNotes = useUpdateLessonNotes();
+
+  const handleSave = () => {
+    updateNotes.mutate(
+      { lessonId: lesson.id, notes: draft },
+      {
+        onSuccess: () => setIsEditing(false),
+        onError: (error) => showAlert('Could not save note', error.message),
+      },
+    );
+  };
+
+  return (
+    <Card className="mb-2">
+      <Text className="text-base font-semibold text-ink">{formatDateTime(lesson.startsAt)}</Text>
+      {lesson.location && <Text className="text-sm text-ink-secondary">{lesson.location}</Text>}
+
+      {isEditing ? (
+        <View className="mt-3">
+          <TextField
+            label="Lesson note (visible to the student)"
+            value={draft}
+            onChangeText={setDraft}
+            placeholder="What did you work on?"
+            multiline
+          />
+          <View className="flex-row gap-2">
+            <View className="flex-1">
+              <Button title="Save note" onPress={handleSave} loading={updateNotes.isPending} />
+            </View>
+            <View className="flex-1">
+              <Button title="Cancel" variant="secondary" onPress={() => setIsEditing(false)} />
+            </View>
+          </View>
+        </View>
+      ) : (
+        <View className="mt-2">
+          {lesson.notes && (
+            <Text className="mb-2 text-sm leading-5 text-ink-secondary">{lesson.notes}</Text>
+          )}
+          <Button
+            title={lesson.notes ? 'Edit note' : 'Add note'}
+            variant="secondary"
+            onPress={() => {
+              setDraft(lesson.notes ?? '');
+              setIsEditing(true);
+            }}
+          />
+        </View>
+      )}
+    </Card>
   );
 }

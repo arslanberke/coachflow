@@ -1,5 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { fetchCoachingTypes, updateProfile } from '@/services/profile';
 import { supabase } from '@/services/supabase';
 import { useAuthStore } from '@/store/auth-store';
 import type { Profile, UserRole } from '@/types';
@@ -7,7 +8,7 @@ import type { Profile, UserRole } from '@/types';
 async function fetchProfile(userId: string): Promise<Profile> {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, role, full_name, phone, avatar_url, created_at')
+    .select('id, role, full_name, phone, avatar_url, coaching_type_id, created_at')
     .eq('id', userId)
     .single();
   if (error) throw error;
@@ -17,6 +18,7 @@ async function fetchProfile(userId: string): Promise<Profile> {
     fullName: data.full_name,
     phone: data.phone,
     avatarUrl: data.avatar_url,
+    coachingTypeId: data.coaching_type_id,
     createdAt: data.created_at,
   };
 }
@@ -28,5 +30,24 @@ export function useProfile() {
     queryKey: ['profile', userId],
     queryFn: () => fetchProfile(userId as string),
     enabled: Boolean(userId),
+  });
+}
+
+/** Available coaching disciplines (tennis, padel, ...) for the sport picker. */
+export function useCoachingTypes(enabled = true) {
+  return useQuery({
+    queryKey: ['coaching-types'],
+    queryFn: fetchCoachingTypes,
+    enabled,
+  });
+}
+
+export function useUpdateProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateProfile,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['profile'] });
+    },
   });
 }

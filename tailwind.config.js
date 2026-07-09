@@ -5,27 +5,28 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Brand palette. Change these values to re-theme the whole app.
+        // Brand palette. Theme-dependent tokens live as CSS variables in
+        // src/global.css (light + dark values); brand accents stay fixed.
         primary: {
           DEFAULT: '#0A84FF',
           dark: '#0066CC',
-          light: '#E5F1FF',
+          light: 'rgb(var(--color-primary-light) / <alpha-value>)',
         },
-        surface: '#FFFFFF',
-        background: '#F5F5F7',
+        surface: 'rgb(var(--color-surface) / <alpha-value>)',
+        background: 'rgb(var(--color-background) / <alpha-value>)',
         ink: {
-          DEFAULT: '#1C1C1E',
-          secondary: '#6E6E73',
-          tertiary: '#AEAEB2',
+          DEFAULT: 'rgb(var(--color-ink) / <alpha-value>)',
+          secondary: 'rgb(var(--color-ink-secondary) / <alpha-value>)',
+          tertiary: 'rgb(var(--color-ink-tertiary) / <alpha-value>)',
         },
         danger: '#FF3B30',
         success: {
           DEFAULT: '#34C759',
-          light: '#E4F8EA',
+          light: 'rgb(var(--color-success-light) / <alpha-value>)',
         },
         warning: {
           DEFAULT: '#FF9500',
-          light: '#FFF3E0',
+          light: 'rgb(var(--color-warning-light) / <alpha-value>)',
         },
       },
       borderRadius: {

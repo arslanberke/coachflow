@@ -13,6 +13,7 @@ import {
   fetchPendingRequests,
   fetchStudentHistory,
   requestLesson,
+  updateLessonNotes,
 } from '@/services/lessons';
 
 /** Lessons of a coach within [from, to). Used by the weekly calendar. */
@@ -110,6 +111,17 @@ export function useDecideLesson() {
     mutationFn: ({ lessonId, approve }: { lessonId: string; approve: boolean }) =>
       decideLesson(lessonId, approve),
     onSuccess: invalidate,
+  });
+}
+
+export function useUpdateLessonNotes() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ lessonId, notes }: { lessonId: string; notes: string }) =>
+      updateLessonNotes(lessonId, notes),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['lessons'] });
+    },
   });
 }
 
