@@ -10,7 +10,7 @@ import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { useStudentHistory, useUpdateLessonNotes } from '@/features/lessons/hooks/use-lessons';
-import { useCreatePackage, useStudentPackages } from '@/features/packages/hooks/use-packages';
+import { useCreatePackage, useSetPackagePaid, useStudentPackages } from '@/features/packages/hooks/use-packages';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import { useStudents } from '@/features/students/hooks/use-students';
 import { showAlert } from '@/lib/alert';
@@ -42,6 +42,7 @@ export default function StudentDetailScreen() {
   const [showForm, setShowForm] = useState(false);
   const { data: packages } = useStudentPackages(id);
   const createPackage = useCreatePackage();
+  const setPaid = useSetPackagePaid();
 
   const { control, handleSubmit, reset } = useForm<PackageFormValues>({
     resolver: zodResolver(packageSchema),
@@ -86,6 +87,23 @@ export default function StudentDetailScreen() {
                   {(pkg.priceCents / 100).toLocaleString()} {pkg.currency}
                 </Text>
               )}
+            </View>
+            <View className="mt-2 flex-row items-center justify-between">
+              <View
+                className={`rounded-full px-3 py-1 ${pkg.isPaid ? 'bg-success-light' : 'bg-warning-light'}`}
+              >
+                <Text
+                  className={`text-sm font-semibold ${pkg.isPaid ? 'text-success' : 'text-warning'}`}
+                >
+                  {pkg.isPaid ? 'Paid' : 'Payment pending'}
+                </Text>
+              </View>
+              <Button
+                title={pkg.isPaid ? 'Mark as unpaid' : 'Mark as paid'}
+                variant="secondary"
+                onPress={() => setPaid.mutate({ packageId: pkg.id, isPaid: !pkg.isPaid })}
+                loading={setPaid.isPending}
+              />
             </View>
           </Card>
         ))}

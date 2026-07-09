@@ -10,6 +10,9 @@ interface LessonRow {
   status: LessonStatus;
   location: string | null;
   notes: string | null;
+  proposed_starts_at: string | null;
+  proposed_ends_at: string | null;
+  reschedule_by: string | null;
   students: { display_name: string } | null;
 }
 
@@ -23,6 +26,9 @@ function toLesson(row: LessonRow): Lesson {
     status: row.status,
     location: row.location,
     notes: row.notes,
+    proposedStartsAt: row.proposed_starts_at,
+    proposedEndsAt: row.proposed_ends_at,
+    rescheduleBy: row.reschedule_by,
     studentName: row.students?.display_name ?? null,
   };
 }
@@ -166,6 +172,25 @@ export async function decideLesson(lessonId: string, approve: boolean) {
  */
 export async function completePastLessons() {
   const { error } = await supabase.rpc('complete_past_lessons');
+  if (error) throw error;
+}
+
+/** Coach or booked student proposes a new time for a confirmed lesson. */
+export async function proposeReschedule(lessonId: string, startsAt: Date, endsAt: Date) {
+  const { error } = await supabase.rpc('propose_reschedule', {
+    p_lesson_id: lessonId,
+    p_starts_at: startsAt.toISOString(),
+    p_ends_at: endsAt.toISOString(),
+  });
+  if (error) throw error;
+}
+
+/** The other party accepts (moves the lesson) or declines the proposal. */
+export async function respondReschedule(lessonId: string, accept: boolean) {
+  const { error } = await supabase.rpc('respond_reschedule', {
+    p_lesson_id: lessonId,
+    p_accept: accept,
+  });
   if (error) throw error;
 }
 

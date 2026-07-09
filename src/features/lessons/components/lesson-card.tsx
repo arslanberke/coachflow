@@ -1,14 +1,18 @@
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { RescheduleForm } from '@/features/lessons/components/reschedule-form';
 import {
   useCancelLesson,
   useDeleteSlot,
   useRequestLesson,
+  useRespondReschedule,
 } from '@/features/lessons/hooks/use-lessons';
+import { useProfile } from '@/features/profile/hooks/use-profile';
 import { confirmAsync, showAlert } from '@/lib/alert';
-import { formatTime } from '@/lib/dates';
+import { formatDateTime, formatTime } from '@/lib/dates';
 import type { Lesson, LessonStatus } from '@/types';
 
 const statusLabels: Record<LessonStatus, string> = {
@@ -34,9 +38,25 @@ interface LessonCardProps {
 
 /** One slot on the calendar with the actions the current user may take. */
 export function LessonCard({ lesson, isCoach }: LessonCardProps) {
+  const { data: profile } = useProfile();
   const requestLesson = useRequestLesson();
   const cancelLesson = useCancelLesson();
   const deleteSlot = useDeleteSlot();
+  const respondReschedule = useRespondReschedule();
+  const [showReschedule, setShowReschedule] = useState(false);
+
+  const hasProposal = lesson.status === 'confirmed' && Boolean(lesson.proposedStartsAt);
+  const proposedByMe = hasProposal && lesson.rescheduleBy === profile?.id;
+  // Students may only act on lessons they booked; the roster view also
+  // shows classmates' confirmed lessons, which they must not touch.
+  const canAct = isCoach || Boolean(lesson.studentName);
+
+  const handleRespond = (accept: boolean) => {
+    respondReschedule.mutate(
+      { lessonId: lesson.id, accept },
+      { onError: (error) => showAlert('Could not respond', error.message) },
+    );
+  };
 
   const handleRequest = () => {
     requestLesson.mutate(lesson.id, {
@@ -85,6 +105,39 @@ export function LessonCard({ lesson, isCoach }: LessonCardProps) {
         </View>
       </View>
 
+      {hasProposal && lesson.proposedStartsAt && (
+        <View className="mt-3 rounded-card bg-warning-light p-3">
+          <Text className="text-sm font-semibold text-warning">
+            New time proposed: {formatDateTime(lesson.proposedStartsAt)}
+          </Text>
+          {proposedByMe ? (
+            <Text className="mt-1 text-sm text-ink-secondary">
+              Waiting for the other person to accept or decline.
+            </Text>
+          ) : canAct ? (
+            <View className="mt-2 flex-row gap-2">
+              <View className="flex-1">
+                <Button
+                  title="Accept"
+                  onPress={() => handleRespond(true)}
+                  loading={respondReschedule.isPending}
+                />
+              </View>
+              <View className="flex-1">
+                <Button
+                  title="Decline"
+                  variant="secondary"
+                  onPress={() => handleRespond(false)}
+                  loading={respondReschedule.isPending}
+                />
+              </View>
+            </View>
+          ) : null}
+        </View>
+      )}
+
+      {showReschedule && <RescheduleForm lesson={lesson} onDone={() => setShowReschedule(false)} />}
+
       <View className="mt-3 flex-row gap-2">
         {!isCoach && lesson.status === 'available' && (
           <View className="flex-1">
@@ -96,7 +149,16 @@ export function LessonCard({ lesson, isCoach }: LessonCardProps) {
             <Button title="Remove slot" variant="secondary" onPress={handleDelete} loading={deleteSlot.isPending} />
           </View>
         )}
-        {(lesson.status === 'confirmed' || (isCoach && lesson.status === 'requested')) && (
+        {lesson.status === 'confirmed' && !hasProposal && !showReschedule && canAct && (
+          <View className="flex-1">
+            <Button
+              title="Propose new time"
+              variant="secondary"
+              onPress={() => setShowReschedule(true)}
+            />
+          </View>
+        )}
+        {((lesson.status === 'confirmed' && canAct) || (isCoach && lesson.status === 'requested')) && (
           <View className="flex-1">
             <Button title="Cancel lesson" variant="danger" onPress={handleCancel} loading={cancelLesson.isPending} />
           </View>
