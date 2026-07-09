@@ -1,0 +1,175 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { Text, View } from 'react-native';
+import { z } from 'zod';
+
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Screen } from '@/components/ui/screen';
+import { TextField } from '@/components/ui/text-field';
+import { useStudentHistory } from '@/features/lessons/hooks/use-lessons';
+import { useCreatePackage, useStudentPackages } from '@/features/packages/hooks/use-packages';
+import { useProfile } from '@/features/profile/hooks/use-profile';
+import { useStudents } from '@/features/students/hooks/use-students';
+import { showAlert } from '@/lib/alert';
+import { formatDateTime } from '@/lib/dates';
+
+const packageSchema = z.object({
+  totalLessons: z
+    .string()
+    .refine((v) => Number.isInteger(Number(v)) && Number(v) >= 1, 'At least 1 lesson'),
+  price: z
+    .string()
+    .optional()
+    .refine((v) => !v || !Number.isNaN(Number(v)), 'Enter a number'),
+});
+
+type PackageFormValues = z.infer<typeof packageSchema>;
+
+/**
+ * Coach's view of one roster student: remaining package credits,
+ * selling a new package, and the lesson history.
+ */
+export default function StudentDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { data: profile } = useProfile();
+  const { data: students } = useStudents(profile?.id, profile?.role === 'coach');
+  const student = (students ?? []).find((s) => s.id === id);
+
+  const [showForm, setShowForm] = useState(false);
+  const { data: packages } = useStudentPackages(id);
+  const createPackage = useCreatePackage();
+
+  const { control, handleSubmit, reset } = useForm<PackageFormValues>({
+    resolver: zodResolver(packageSchema),
+    defaultValues: { totalLessons: '10', price: '' },
+  });
+
+  const onSubmit = (values: PackageFormValues) => {
+    if (!profile || !id) return;
+    createPackage.mutate(
+      {
+        coachId: profile.id,
+        studentId: id,
+        totalLessons: Number(values.totalLessons),
+        priceCents: values.price ? Math.round(Number(values.price) * 100) : undefined,
+      },
+      {
+        onSuccess: () => {
+          reset();
+          setShowForm(false);
+        },
+        onError: (error) => showAlert('Could not add package', error.message),
+      },
+    );
+  };
+
+  return (
+    <Screen>
+      <View className="pt-4">
+        <Text className="mb-4 text-3xl font-bold text-ink">
+          {student?.displayName ?? 'Student'}
+        </Text>
+
+        <Text className="mb-2 text-lg font-semibold text-ink">Packages</Text>
+        {(packages ?? []).map((pkg) => (
+          <Card key={pkg.id} className="mb-2">
+            <View className="flex-row items-center justify-between">
+              <Text className="text-base font-semibold text-ink">
+                {pkg.totalLessons - pkg.usedLessons} of {pkg.totalLessons} lessons left
+              </Text>
+              {pkg.priceCents != null && (
+                <Text className="text-sm text-ink-secondary">
+                  {(pkg.priceCents / 100).toLocaleString()} {pkg.currency}
+                </Text>
+              )}
+            </View>
+          </Card>
+        ))}
+        {(packages ?? []).length === 0 && !showForm && (
+          <Card className="mb-2">
+            <Text className="text-base leading-6 text-ink-secondary">
+              No packages yet. Sell a package to track this student’s lesson credits.
+            </Text>
+          </Card>
+        )}
+
+        <View className="mb-6 mt-2">
+          {showForm ? (
+            <Card>
+              <Text className="mb-4 text-lg font-semibold text-ink">New package</Text>
+              <Controller
+                control={control}
+                name="totalLessons"
+                render={({ field: { onChange, value }, fieldState }) => (
+                  <TextField
+                    label="Number of lessons"
+                    value={value ?? ''}
+                    onChangeText={onChange}
+                    error={fieldState.error?.message}
+                    placeholder="10"
+                    keyboardType="number-pad"
+                  />
+                )}
+              />
+              <Controller
+                control={control}
+                name="price"
+                render={({ field: { onChange, value }, fieldState }) => (
+                  <TextField
+                    label="Total price in TRY (optional)"
+                    value={value ?? ''}
+                    onChangeText={onChange}
+                    error={fieldState.error?.message}
+                    placeholder="5000"
+                    keyboardType="decimal-pad"
+                  />
+                )}
+              />
+              <View className="mt-2 gap-2">
+                <Button
+                  title="Add package"
+                  onPress={handleSubmit(onSubmit)}
+                  loading={createPackage.isPending}
+                />
+                <Button title="Cancel" variant="secondary" onPress={() => setShowForm(false)} />
+              </View>
+            </Card>
+          ) : (
+            <Button title="Add package" onPress={() => setShowForm(true)} />
+          )}
+        </View>
+
+        <LessonHistory studentId={id} />
+      </View>
+    </Screen>
+  );
+}
+
+function LessonHistory({ studentId }: { studentId: string | undefined }) {
+  const { data: history } = useStudentHistory(studentId);
+  return (
+    <View>
+      <Text className="mb-2 text-lg font-semibold text-ink">Lesson history</Text>
+      {(history ?? []).map((lesson) => (
+        <Card key={lesson.id} className="mb-2">
+          <Text className="text-base font-semibold text-ink">
+            {formatDateTime(lesson.startsAt)}
+          </Text>
+          {lesson.location && (
+            <Text className="text-sm text-ink-secondary">{lesson.location}</Text>
+          )}
+        </Card>
+      ))}
+      {(history ?? []).length === 0 && (
+        <Card>
+          <Text className="text-base leading-6 text-ink-secondary">
+            No completed lessons yet.
+          </Text>
+        </Card>
+      )}
+    </View>
+  );
+}

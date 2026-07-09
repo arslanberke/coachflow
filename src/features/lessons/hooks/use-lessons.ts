@@ -1,12 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 
 import {
   cancelLesson,
+  completePastLessons,
   createSlot,
   decideLesson,
   deleteSlot,
   fetchLessons,
+  fetchMyHistory,
   fetchPendingRequests,
+  fetchStudentHistory,
   requestLesson,
 } from '@/services/lessons';
 
@@ -26,6 +30,43 @@ export function usePendingRequests(coachId: string | undefined, enabled = true) 
     queryFn: () => fetchPendingRequests(coachId as string),
     enabled: Boolean(coachId) && enabled,
   });
+}
+
+/** Completed lessons of one roster student (coach's student detail page). */
+export function useStudentHistory(studentId: string | undefined) {
+  return useQuery({
+    queryKey: ['lessons', 'history', studentId],
+    queryFn: () => fetchStudentHistory(studentId as string),
+    enabled: Boolean(studentId),
+  });
+}
+
+/** The signed-in student's completed lessons across all their coaches. */
+export function useMyHistory(enabled = true) {
+  return useQuery({
+    queryKey: ['lessons', 'history', 'mine'],
+    queryFn: fetchMyHistory,
+    enabled,
+  });
+}
+
+/**
+ * On launch, ask the database to mark past confirmed lessons as completed
+ * (consuming package credits), then refresh lesson/package data.
+ */
+export function useCompletePastLessons(enabled: boolean) {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (!enabled) return;
+    void completePastLessons()
+      .then(() => {
+        void queryClient.invalidateQueries({ queryKey: ['lessons'] });
+        void queryClient.invalidateQueries({ queryKey: ['packages'] });
+      })
+      .catch(() => {
+        // Non-fatal: history simply refreshes on the next launch.
+      });
+  }, [enabled, queryClient]);
 }
 
 /** Any lesson change invalidates every lesson-related query. */

@@ -53,6 +53,41 @@ export async function fetchPendingRequests(coachId: string): Promise<Lesson[]> {
   return (data as LessonRow[]).map(toLesson);
 }
 
+/** Completed lessons of one roster student, newest first (coach view). */
+export async function fetchStudentHistory(studentId: string): Promise<Lesson[]> {
+  const { data, error } = await supabase
+    .from('lessons')
+    .select('*, students(display_name)')
+    .eq('student_id', studentId)
+    .eq('status', 'completed')
+    .order('starts_at', { ascending: false })
+    .limit(50);
+  if (error) throw error;
+  return (data as LessonRow[]).map(toLesson);
+}
+
+/** The signed-in student's completed lessons across all their coaches. */
+export async function fetchMyHistory(): Promise<Lesson[]> {
+  // Their own roster rows are readable under RLS; lessons are filtered by
+  // those roster ids so we only get lessons they were the student of.
+  const { data: roster, error: rosterError } = await supabase
+    .from('students')
+    .select('id');
+  if (rosterError) throw rosterError;
+  const rosterIds = (roster as { id: string }[]).map((r) => r.id);
+  if (rosterIds.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from('lessons')
+    .select('*, students(display_name)')
+    .in('student_id', rosterIds)
+    .eq('status', 'completed')
+    .order('starts_at', { ascending: false })
+    .limit(50);
+  if (error) throw error;
+  return (data as LessonRow[]).map(toLesson);
+}
+
 /** Coach publishes an open slot. */
 export async function createSlot(params: {
   coachId: string;
@@ -94,6 +129,15 @@ export async function decideLesson(lessonId: string, approve: boolean) {
     p_lesson_id: lessonId,
     p_approve: approve,
   });
+  if (error) throw error;
+}
+
+/**
+ * Marks past confirmed lessons as completed and consumes package credits.
+ * Idempotent; called on app launch.
+ */
+export async function completePastLessons() {
+  const { error } = await supabase.rpc('complete_past_lessons');
   if (error) throw error;
 }
 

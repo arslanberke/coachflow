@@ -55,6 +55,19 @@ export interface Lesson {
   studentName?: string | null; // joined display_name, when available
 }
 
+/** A prepaid lesson bundle a coach sells to a roster student. */
+export interface LessonPackage {
+  id: string;
+  coachId: string;
+  studentId: string;
+  totalLessons: number;
+  usedLessons: number;
+  priceCents: number | null;
+  currency: string;
+  createdAt: string;
+  studentName?: string | null; // joined display_name, when available
+}
+
 /** In-app notification (push delivery comes in a later sprint). */
 export interface AppNotification {
   id: string;

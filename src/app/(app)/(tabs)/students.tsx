@@ -1,13 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
+import { useMyHistory } from '@/features/lessons/hooks/use-lessons';
+import { useMyPackages } from '@/features/packages/hooks/use-packages';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import {
   useAddStudent,
@@ -16,6 +19,7 @@ import {
   useStudents,
 } from '@/features/students/hooks/use-students';
 import { confirmAsync, showAlert } from '@/lib/alert';
+import { formatDateTime } from '@/lib/dates';
 
 const studentSchema = z.object({
   displayName: z.string().min(2, 'Enter the student’s name'),
@@ -34,6 +38,7 @@ type StudentFormValues = z.infer<typeof studentSchema>;
  * Student: see which coaches they belong to.
  */
 export default function StudentsScreen() {
+  const router = useRouter();
   const { data: profile } = useProfile();
   const isCoach = profile?.role === 'coach';
 
@@ -92,6 +97,8 @@ export default function StudentsScreen() {
               </Text>
             </Card>
           )}
+
+          <StudentPackagesAndHistory enabled={Boolean(profile)} />
         </View>
       </Screen>
     );
@@ -163,25 +170,30 @@ export default function StudentsScreen() {
         </View>
 
         {(students ?? []).map((student) => (
-          <Card key={student.id} className="mb-2">
-            <View className="flex-row items-center justify-between">
-              <View className="flex-1">
-                <Text className="text-lg font-semibold text-ink">{student.displayName}</Text>
-                <Text className="text-sm text-ink-secondary">
-                  {student.profileId
-                    ? 'Linked to app account'
-                    : student.inviteEmail
-                      ? `Invited: ${student.inviteEmail}`
-                      : 'Not using the app yet'}
-                </Text>
+          <Pressable key={student.id} onPress={() => router.push(`/student/${student.id}`)}>
+            <Card className="mb-2">
+              <View className="flex-row items-center justify-between">
+                <View className="flex-1">
+                  <Text className="text-lg font-semibold text-ink">{student.displayName}</Text>
+                  <Text className="text-sm text-ink-secondary">
+                    {student.profileId
+                      ? 'Linked to app account'
+                      : student.inviteEmail
+                        ? `Invited: ${student.inviteEmail}`
+                        : 'Not using the app yet'}
+                  </Text>
+                  <Text className="mt-1 text-xs text-primary">
+                    Tap for packages &amp; history
+                  </Text>
+                </View>
+                <Button
+                  title="Remove"
+                  variant="secondary"
+                  onPress={() => handleRemove(student.id, student.displayName)}
+                />
               </View>
-              <Button
-                title="Remove"
-                variant="secondary"
-                onPress={() => handleRemove(student.id, student.displayName)}
-              />
-            </View>
-          </Card>
+            </Card>
+          </Pressable>
         ))}
 
         {(students ?? []).length === 0 && !showForm && (
@@ -194,5 +206,46 @@ export default function StudentsScreen() {
         )}
       </View>
     </Screen>
+  );
+}
+
+/** Student view: remaining lesson credits and past lessons across coaches. */
+function StudentPackagesAndHistory({ enabled }: { enabled: boolean }) {
+  const { data: packages } = useMyPackages(enabled);
+  const { data: history } = useMyHistory(enabled);
+
+  return (
+    <View className="mt-6">
+      <Text className="mb-2 text-lg font-semibold text-ink">My packages</Text>
+      {(packages ?? []).map((pkg) => (
+        <Card key={pkg.id} className="mb-2">
+          <Text className="text-base font-semibold text-ink">
+            {pkg.totalLessons - pkg.usedLessons} of {pkg.totalLessons} lessons left
+          </Text>
+        </Card>
+      ))}
+      {(packages ?? []).length === 0 && (
+        <Card className="mb-2">
+          <Text className="text-base leading-6 text-ink-secondary">
+            No packages yet. Your coach can add one for you.
+          </Text>
+        </Card>
+      )}
+
+      <Text className="mb-2 mt-4 text-lg font-semibold text-ink">Past lessons</Text>
+      {(history ?? []).map((lesson) => (
+        <Card key={lesson.id} className="mb-2">
+          <Text className="text-base font-semibold text-ink">
+            {formatDateTime(lesson.startsAt)}
+          </Text>
+          {lesson.location && <Text className="text-sm text-ink-secondary">{lesson.location}</Text>}
+        </Card>
+      ))}
+      {(history ?? []).length === 0 && (
+        <Card>
+          <Text className="text-base leading-6 text-ink-secondary">No completed lessons yet.</Text>
+        </Card>
+      )}
+    </View>
   );
 }
