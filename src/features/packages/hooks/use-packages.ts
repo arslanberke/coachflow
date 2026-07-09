@@ -1,6 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { createPackage, fetchMyPackages, fetchStudentPackages } from '@/services/packages';
+import {
+  createPackage,
+  fetchMyPackages,
+  fetchPackagesThisMonth,
+  fetchStudentPackages,
+} from '@/services/packages';
 
 /** Packages of one roster student (coach's student detail page). */
 export function useStudentPackages(studentId: string | undefined) {
@@ -17,6 +22,15 @@ export function useMyPackages(enabled = true) {
     queryKey: ['packages', 'mine'],
     queryFn: fetchMyPackages,
     enabled,
+  });
+}
+
+/** Packages the coach sold in the current month (dashboard revenue). */
+export function usePackagesThisMonth(coachId: string | undefined) {
+  return useQuery({
+    queryKey: ['packages', 'month', coachId],
+    queryFn: () => fetchPackagesThisMonth(coachId as string),
+    enabled: Boolean(coachId),
   });
 }
 

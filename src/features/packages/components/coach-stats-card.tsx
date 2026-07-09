@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 
 import { Card } from '@/components/ui/card';
 import { useCompletedThisMonth } from '@/features/lessons/hooks/use-lessons';
-import { useMyPackages } from '@/features/packages/hooks/use-packages';
+import { useMyPackages, usePackagesThisMonth } from '@/features/packages/hooks/use-packages';
 import type { LessonPackage } from '@/types';
 
 /** Students whose every package is used up (they need to buy a new one). */
@@ -24,12 +24,13 @@ function studentsNeedingRenewal(packages: LessonPackage[]): string[] {
 
 /** Coach dashboard summary: package revenue, lessons this month, renewals due. */
 export function CoachStatsCard({ coachId }: { coachId: string }) {
-  const { data: packages } = useMyPackages();
+  const { data: allPackages } = useMyPackages();
+  const { data: monthPackages } = usePackagesThisMonth(coachId);
   const { data: completedThisMonth } = useCompletedThisMonth(coachId);
 
-  const sold = packages ?? [];
+  const sold = monthPackages ?? [];
   const revenueCents = sold.reduce((sum, pkg) => sum + (pkg.priceCents ?? 0), 0);
-  const renewals = studentsNeedingRenewal(sold);
+  const renewals = studentsNeedingRenewal(allPackages ?? []);
 
   return (
     <View className="mb-4">
@@ -42,7 +43,7 @@ export function CoachStatsCard({ coachId }: { coachId: string }) {
               {(revenueCents / 100).toLocaleString()} TRY
             </Text>
             <Text className="text-xs text-ink-tertiary">
-              {sold.length} package{sold.length === 1 ? '' : 's'} sold in total
+              {sold.length} package{sold.length === 1 ? '' : 's'} sold this month
             </Text>
           </View>
           <View className="items-end">

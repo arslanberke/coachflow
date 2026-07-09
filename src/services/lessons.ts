@@ -98,7 +98,7 @@ export async function createSlot(params: {
   location?: string;
   repeatWeeks?: number;
 }) {
-  const weeks = Math.max(1, params.repeatWeeks ?? 1);
+  const weeks = Math.min(12, Math.max(1, params.repeatWeeks ?? 1));
   const rows = Array.from({ length: weeks }, (_, i) => ({
     coach_id: params.coachId,
     starts_at: new Date(params.startsAt.getTime() + i * WEEK_MS).toISOString(),

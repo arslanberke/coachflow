@@ -48,6 +48,20 @@ export async function fetchMyPackages(): Promise<LessonPackage[]> {
   return (data as PackageRow[]).map(toPackage);
 }
 
+/** Packages the signed-in coach sold since the start of the current month. */
+export async function fetchPackagesThisMonth(coachId: string): Promise<LessonPackage[]> {
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const { data, error } = await supabase
+    .from('lesson_packages')
+    .select('*, students(display_name)')
+    .eq('coach_id', coachId)
+    .gte('created_at', monthStart.toISOString())
+    .order('created_at');
+  if (error) throw error;
+  return (data as PackageRow[]).map(toPackage);
+}
+
 /** Coach sells a package (e.g. 10 lessons) to a roster student. */
 export async function createPackage(params: {
   coachId: string;
