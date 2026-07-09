@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, Text, View } from 'react-native';
 import { z } from 'zod';
@@ -13,34 +13,37 @@ import {
   useRemoveNotificationPreference,
 } from '@/features/notifications/hooks/use-notification-preferences';
 import { showAlert } from '@/lib/alert';
-
-const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+import { useI18n, type Translate } from '@/lib/i18n';
 
 const timeRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-const preferenceSchema = z
-  .object({
-    startTime: z.string().regex(timeRegex, 'Use the format HH:MM, e.g. 17:00'),
-    endTime: z.string().regex(timeRegex, 'Use the format HH:MM, e.g. 21:00'),
-  })
-  .refine((v) => v.endTime > v.startTime, {
-    message: 'End time must be after start time',
-    path: ['endTime'],
-  });
+function makePreferenceSchema(t: Translate) {
+  return z
+    .object({
+      startTime: z.string().regex(timeRegex, t('settings.timeFormat')),
+      endTime: z.string().regex(timeRegex, t('settings.timeFormat')),
+    })
+    .refine((v) => v.endTime > v.startTime, {
+      message: t('settings.endAfterStart'),
+      path: ['endTime'],
+    });
+}
 
-type PreferenceFormValues = z.infer<typeof preferenceSchema>;
+type PreferenceFormValues = z.infer<ReturnType<typeof makePreferenceSchema>>;
 
 /**
  * "Only alert me about slots I could actually attend."
  * The student picks days + a time range; no entries means alert about everything.
  */
 export function NotificationPreferencesSection({ userId }: { userId: string }) {
+  const { t, dayNames } = useI18n();
   const { data: preferences } = useNotificationPreferences();
   const addPreference = useAddNotificationPreference();
   const removePreference = useRemoveNotificationPreference();
 
   const [selectedDays, setSelectedDays] = useState<number[]>([]);
 
+  const preferenceSchema = useMemo(() => makePreferenceSchema(t), [t]);
   const { control, handleSubmit, reset } = useForm<PreferenceFormValues>({
     resolver: zodResolver(preferenceSchema),
     defaultValues: { startTime: '', endTime: '' },
@@ -54,7 +57,7 @@ export function NotificationPreferencesSection({ userId }: { userId: string }) {
 
   const onSubmit = async (values: PreferenceFormValues) => {
     if (selectedDays.length === 0) {
-      showAlert('Pick at least one day', 'Tap the days you want alerts for.');
+      showAlert(t('settings.pickDay'), t('settings.pickDayBody'));
       return;
     }
     try {
@@ -69,17 +72,17 @@ export function NotificationPreferencesSection({ userId }: { userId: string }) {
       setSelectedDays([]);
       reset();
     } catch (error) {
-      showAlert('Could not save', error instanceof Error ? error.message : 'Please try again.');
+      showAlert(
+        t('common.couldNotSave'),
+        error instanceof Error ? error.message : t('common.tryAgain'),
+      );
     }
   };
 
   return (
     <Card className="mb-6">
-      <Text className="mb-1 text-lg font-semibold text-ink">Slot alerts</Text>
-      <Text className="mb-4 text-sm leading-5 text-ink-secondary">
-        Only get &quot;a slot opened up&quot; alerts for times you can attend. No entries = get
-        every alert.
-      </Text>
+      <Text className="mb-1 text-lg font-semibold text-ink">{t('settings.slotAlerts')}</Text>
+      <Text className="mb-4 text-sm leading-5 text-ink-secondary">{t('settings.slotAlertsBody')}</Text>
 
       {(preferences ?? []).map((pref) => (
         <View key={pref.id} className="mb-2 flex-row items-center justify-between">
@@ -87,7 +90,7 @@ export function NotificationPreferencesSection({ userId }: { userId: string }) {
             {dayNames[pref.dayOfWeek]} {pref.startTime}–{pref.endTime}
           </Text>
           <Pressable onPress={() => removePreference.mutate(pref.id)} className="p-2">
-            <Text className="font-semibold text-danger">Remove</Text>
+            <Text className="font-semibold text-danger">{t('common.remove')}</Text>
           </Pressable>
         </View>
       ))}
@@ -119,7 +122,7 @@ export function NotificationPreferencesSection({ userId }: { userId: string }) {
             name="startTime"
             render={({ field: { onChange, value }, fieldState }) => (
               <TextField
-                label="From"
+                label={t('settings.from')}
                 value={value}
                 onChangeText={onChange}
                 error={fieldState.error?.message}
@@ -135,7 +138,7 @@ export function NotificationPreferencesSection({ userId }: { userId: string }) {
             name="endTime"
             render={({ field: { onChange, value }, fieldState }) => (
               <TextField
-                label="Until"
+                label={t('settings.until')}
                 value={value}
                 onChangeText={onChange}
                 error={fieldState.error?.message}
@@ -148,7 +151,7 @@ export function NotificationPreferencesSection({ userId }: { userId: string }) {
       </View>
 
       <Button
-        title="Add alert window"
+        title={t('settings.addAlertWindow')}
         variant="secondary"
         onPress={handleSubmit(onSubmit)}
         loading={addPreference.isPending}

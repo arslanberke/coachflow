@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Text, View } from 'react-native';
 
@@ -8,11 +8,14 @@ import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { showAlert } from '@/lib/alert';
-import { loginSchema, type LoginFormValues } from '@/features/auth/schemas';
+import { useI18n } from '@/lib/i18n';
+import { makeLoginSchema, type LoginFormValues } from '@/features/auth/schemas';
 import { signIn } from '@/services/auth';
 
 export default function LoginScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { t } = useI18n();
+  const loginSchema = useMemo(() => makeLoginSchema(t), [t]);
 
   const { control, handleSubmit } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -26,7 +29,7 @@ export default function LoginScreen() {
       // the root layout automatically switches to the app screens.
       await signIn(values.email, values.password);
     } catch (error) {
-      showAlert('Login failed', error instanceof Error ? error.message : 'Please try again.');
+      showAlert(t('auth.loginFailed'), error instanceof Error ? error.message : t('common.tryAgain'));
     } finally {
       setIsSubmitting(false);
     }
@@ -36,16 +39,14 @@ export default function LoginScreen() {
     <Screen>
       <View className="pt-24">
         <Text className="mb-2 text-4xl font-bold text-ink">CoachFlow</Text>
-        <Text className="mb-10 text-base text-ink-secondary">
-          Manage your lessons, students and schedule.
-        </Text>
+        <Text className="mb-10 text-base text-ink-secondary">{t('auth.tagline')}</Text>
 
         <Controller
           control={control}
           name="email"
           render={({ field: { onChange, value }, fieldState }) => (
             <TextField
-              label="Email"
+              label={t('auth.email')}
               value={value}
               onChangeText={onChange}
               error={fieldState.error?.message}
@@ -60,7 +61,7 @@ export default function LoginScreen() {
           name="password"
           render={({ field: { onChange, value }, fieldState }) => (
             <TextField
-              label="Password"
+              label={t('auth.password')}
               value={value}
               onChangeText={onChange}
               error={fieldState.error?.message}
@@ -71,13 +72,13 @@ export default function LoginScreen() {
         />
 
         <View className="mt-4">
-          <Button title="Log in" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
+          <Button title={t('auth.logIn')} onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
         </View>
 
         <View className="mt-6 flex-row justify-center">
-          <Text className="text-ink-secondary">No account yet? </Text>
+          <Text className="text-ink-secondary">{t('auth.noAccount')}</Text>
           <Link href="/sign-up" className="font-semibold text-primary">
-            Sign up
+            {t('auth.signUp')}
           </Link>
         </View>
       </View>

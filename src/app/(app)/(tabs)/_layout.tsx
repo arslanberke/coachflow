@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
 
 import { useThemeColors } from '@/constants/theme';
+import { useI18n } from '@/lib/i18n';
 import { useCompletePastLessons } from '@/features/lessons/hooks/use-lessons';
 import { useRealtimeUpdates } from '@/features/notifications/hooks/use-realtime-updates';
 import { useAuthStore } from '@/store/auth-store';
@@ -19,6 +20,7 @@ function tabIcon(name: IconName) {
 
 export default function TabsLayout() {
   const colors = useThemeColors();
+  const { t } = useI18n();
   useRealtimeUpdates();
   useCompletePastLessons(Boolean(useAuthStore((s) => s.session)));
 
@@ -37,7 +39,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Dashboard',
+          title: t('tabs.dashboard'),
           tabBarIcon: tabIcon('home'),
           // Unread notification count as a badge on the Dashboard tab.
           tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
@@ -46,10 +48,10 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="calendar"
-        options={{ title: 'Calendar', tabBarIcon: tabIcon('calendar') }}
+        options={{ title: t('tabs.calendar'), tabBarIcon: tabIcon('calendar') }}
       />
-      <Tabs.Screen name="students" options={{ title: 'Students', tabBarIcon: tabIcon('people') }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: tabIcon('person') }} />
+      <Tabs.Screen name="students" options={{ title: t('tabs.students'), tabBarIcon: tabIcon('people') }} />
+      <Tabs.Screen name="profile" options={{ title: t('tabs.profile'), tabBarIcon: tabIcon('person') }} />
     </Tabs>
   );
 }

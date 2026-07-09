@@ -10,6 +10,7 @@ import { useLessons } from '@/features/lessons/hooks/use-lessons';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import { useMyCoaches } from '@/features/students/hooks/use-students';
 import { addDays, formatDay, isSameDay, startOfWeek } from '@/lib/dates';
+import { useI18n } from '@/lib/i18n';
 
 /**
  * Weekly calendar.
@@ -17,6 +18,7 @@ import { addDays, formatDay, isSameDay, startOfWeek } from '@/lib/dates';
  * Student: picks one of their coaches and sees that coach's slots.
  */
 export default function CalendarScreen() {
+  const { t } = useI18n();
   const { data: profile } = useProfile();
   const isCoach = profile?.role === 'coach';
 
@@ -38,7 +40,7 @@ export default function CalendarScreen() {
   return (
     <Screen>
       <View className="pt-4">
-        <Text className="mb-4 text-3xl font-bold text-ink">Calendar</Text>
+        <Text className="mb-4 text-3xl font-bold text-ink">{t('tabs.calendar')}</Text>
 
         {!isCoach && coaches && coaches.length > 1 && (
           <View className="mb-4 flex-row flex-wrap gap-2">
@@ -64,13 +66,13 @@ export default function CalendarScreen() {
 
         <View className="mb-4 flex-row items-center justify-between">
           <Pressable onPress={() => setWeekStart(addDays(weekStart, -7))} className="p-2">
-            <Text className="text-lg font-semibold text-primary">← Prev</Text>
+            <Text className="text-lg font-semibold text-primary">{t('calendar.prev')}</Text>
           </Pressable>
           <Text className="text-base font-semibold text-ink">
             {formatDay(weekStart)} – {formatDay(addDays(weekStart, 6))}
           </Text>
           <Pressable onPress={() => setWeekStart(addDays(weekStart, 7))} className="p-2">
-            <Text className="text-lg font-semibold text-primary">Next →</Text>
+            <Text className="text-lg font-semibold text-primary">{t('calendar.next')}</Text>
           </Pressable>
         </View>
 
@@ -79,7 +81,7 @@ export default function CalendarScreen() {
             {showAddSlot ? (
               <AddSlotForm coachId={profile.id} onDone={() => setShowAddSlot(false)} />
             ) : (
-              <Button title="Add open slot" onPress={() => setShowAddSlot(true)} />
+              <Button title={t('calendar.addOpenSlot')} onPress={() => setShowAddSlot(true)} />
             )}
           </View>
         )}
@@ -87,8 +89,7 @@ export default function CalendarScreen() {
         {!isCoach && !coachId && (
           <Card>
             <Text className="text-base leading-6 text-ink-secondary">
-              You are not on any coach&apos;s student list yet. Ask your coach to add you with the
-              email you signed up with.
+              {t('calendar.notOnRoster')}
             </Text>
           </Card>
         )}
@@ -113,7 +114,7 @@ export default function CalendarScreen() {
         {!isLoading && coachId && (lessons ?? []).length === 0 && (
           <Card>
             <Text className="text-base leading-6 text-ink-secondary">
-              No lessons this week{isCoach ? ' — publish an open slot above.' : '.'}
+              {isCoach ? t('calendar.noLessonsWeekCoach') : t('calendar.noLessonsWeek')}
             </Text>
           </Card>
         )}

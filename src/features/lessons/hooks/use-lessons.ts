@@ -10,12 +10,14 @@ import {
   fetchCompletedThisMonth,
   fetchLessons,
   fetchMyHistory,
+  fetchMyPendingRequests,
   fetchPendingRequests,
   fetchStudentHistory,
   proposeReschedule,
   requestLesson,
   respondReschedule,
   updateLessonNotes,
+  withdrawRequest,
 } from '@/services/lessons';
 
 /** Lessons of a coach within [from, to). Used by the weekly calendar. */
@@ -33,6 +35,15 @@ export function usePendingRequests(coachId: string | undefined, enabled = true) 
     queryKey: ['pending-requests', coachId],
     queryFn: () => fetchPendingRequests(coachId as string),
     enabled: Boolean(coachId) && enabled,
+  });
+}
+
+/** The signed-in student's own pending requests (their dashboard). */
+export function useMyPendingRequests(enabled = true) {
+  return useQuery({
+    queryKey: ['pending-requests', 'mine'],
+    queryFn: fetchMyPendingRequests,
+    enabled,
   });
 }
 
@@ -143,6 +154,11 @@ export function useRespondReschedule() {
       respondReschedule(lessonId, accept),
     onSuccess: invalidate,
   });
+}
+
+export function useWithdrawRequest() {
+  const invalidate = useInvalidateLessons();
+  return useMutation({ mutationFn: withdrawRequest, onSuccess: invalidate });
 }
 
 export function useCancelLesson() {

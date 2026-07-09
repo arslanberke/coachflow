@@ -1,15 +1,21 @@
 import { z } from 'zod';
 
-export const loginSchema = z.object({
-  email: z.string().trim().email('Enter a valid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-});
+import type { Translate } from '@/lib/i18n';
 
-export type LoginFormValues = z.infer<typeof loginSchema>;
+export function makeLoginSchema(t: Translate) {
+  return z.object({
+    email: z.string().trim().email(t('auth.emailInvalid')),
+    password: z.string().min(6, t('auth.passwordMin')),
+  });
+}
 
-export const signUpSchema = loginSchema.extend({
-  fullName: z.string().trim().min(2, 'Enter your full name'),
-  role: z.enum(['coach', 'student']),
-});
+export type LoginFormValues = z.infer<ReturnType<typeof makeLoginSchema>>;
 
-export type SignUpFormValues = z.infer<typeof signUpSchema>;
+export function makeSignUpSchema(t: Translate) {
+  return makeLoginSchema(t).extend({
+    fullName: z.string().trim().min(2, t('auth.fullNameMin')),
+    role: z.enum(['coach', 'student']),
+  });
+}
+
+export type SignUpFormValues = z.infer<ReturnType<typeof makeSignUpSchema>>;

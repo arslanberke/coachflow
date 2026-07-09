@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, Text, View } from 'react-native';
 
@@ -8,16 +8,18 @@ import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { showAlert } from '@/lib/alert';
-import { signUpSchema, type SignUpFormValues } from '@/features/auth/schemas';
+import { useI18n } from '@/lib/i18n';
+import { makeSignUpSchema, type SignUpFormValues } from '@/features/auth/schemas';
 import { signUp } from '@/services/auth';
-
-const roles = [
-  { value: 'coach', label: 'Coach' },
-  { value: 'student', label: 'Student' },
-] as const;
 
 export default function SignUpScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { t } = useI18n();
+  const signUpSchema = useMemo(() => makeSignUpSchema(t), [t]);
+  const roles = [
+    { value: 'coach', label: t('auth.roleCoach') },
+    { value: 'student', label: t('auth.roleStudent') },
+  ] as const;
 
   const { control, handleSubmit } = useForm<SignUpFormValues>({
     resolver: zodResolver(signUpSchema),
@@ -28,9 +30,9 @@ export default function SignUpScreen() {
     setIsSubmitting(true);
     try {
       await signUp(values);
-      showAlert('Check your inbox', 'We sent you a confirmation email. Confirm it, then log in.');
+      showAlert(t('auth.checkInbox'), t('auth.checkInboxBody'));
     } catch (error) {
-      showAlert('Sign up failed', error instanceof Error ? error.message : 'Please try again.');
+      showAlert(t('auth.signUpFailed'), error instanceof Error ? error.message : t('common.tryAgain'));
     } finally {
       setIsSubmitting(false);
     }
@@ -39,10 +41,8 @@ export default function SignUpScreen() {
   return (
     <Screen>
       <View className="pt-24">
-        <Text className="mb-2 text-4xl font-bold text-ink">Create account</Text>
-        <Text className="mb-10 text-base text-ink-secondary">
-          Join CoachFlow as a coach or a student.
-        </Text>
+        <Text className="mb-2 text-4xl font-bold text-ink">{t('auth.createAccount')}</Text>
+        <Text className="mb-10 text-base text-ink-secondary">{t('auth.joinTagline')}</Text>
 
         <Controller
           control={control}
@@ -74,7 +74,7 @@ export default function SignUpScreen() {
           name="fullName"
           render={({ field: { onChange, value }, fieldState }) => (
             <TextField
-              label="Full name"
+              label={t('auth.fullName')}
               value={value}
               onChangeText={onChange}
               error={fieldState.error?.message}
@@ -87,7 +87,7 @@ export default function SignUpScreen() {
           name="email"
           render={({ field: { onChange, value }, fieldState }) => (
             <TextField
-              label="Email"
+              label={t('auth.email')}
               value={value}
               onChangeText={onChange}
               error={fieldState.error?.message}
@@ -102,24 +102,24 @@ export default function SignUpScreen() {
           name="password"
           render={({ field: { onChange, value }, fieldState }) => (
             <TextField
-              label="Password"
+              label={t('auth.password')}
               value={value}
               onChangeText={onChange}
               error={fieldState.error?.message}
               secureTextEntry
-              placeholder="At least 6 characters"
+              placeholder={t('auth.passwordPlaceholder')}
             />
           )}
         />
 
         <View className="mt-4">
-          <Button title="Sign up" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
+          <Button title={t('auth.signUp')} onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
         </View>
 
         <View className="mt-6 flex-row justify-center">
-          <Text className="text-ink-secondary">Already have an account? </Text>
+          <Text className="text-ink-secondary">{t('auth.alreadyHaveAccount')}</Text>
           <Link href="/login" className="font-semibold text-primary">
-            Log in
+            {t('auth.logIn')}
           </Link>
         </View>
       </View>

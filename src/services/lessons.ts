@@ -194,6 +194,31 @@ export async function respondReschedule(lessonId: string, accept: boolean) {
   if (error) throw error;
 }
 
+/** Student withdraws their own pending request; the slot reopens. */
+export async function withdrawRequest(lessonId: string) {
+  const { error } = await supabase.rpc('withdraw_request', { p_lesson_id: lessonId });
+  if (error) throw error;
+}
+
+/** The signed-in student's pending requests across all their coaches. */
+export async function fetchMyPendingRequests(): Promise<Lesson[]> {
+  const { data: roster, error: rosterError } = await supabase
+    .from('students')
+    .select('id');
+  if (rosterError) throw rosterError;
+  const rosterIds = (roster as { id: string }[]).map((r) => r.id);
+  if (rosterIds.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from('lessons')
+    .select('*, students(display_name)')
+    .in('student_id', rosterIds)
+    .eq('status', 'requested')
+    .order('starts_at');
+  if (error) throw error;
+  return (data as LessonRow[]).map(toLesson);
+}
+
 /** Coach or booked student cancels; the slot reopens and students are notified. */
 export async function cancelLesson(lessonId: string) {
   const { error } = await supabase.rpc('cancel_lesson', { p_lesson_id: lessonId });
