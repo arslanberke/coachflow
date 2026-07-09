@@ -1,4 +1,5 @@
 import { Link } from 'expo-router';
+import { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Card } from '@/components/ui/card';
@@ -22,11 +23,16 @@ export default function DashboardScreen() {
   const { data: profile } = useProfile();
   const isCoach = profile?.role === 'coach';
 
-  const now = new Date();
+  // Memoized so the query key stays stable across re-renders (a fresh
+  // Date each render would re-create the query and it would never settle).
+  const window = useMemo(() => {
+    const now = new Date();
+    return { from: now, to: addDays(now, 7) };
+  }, []);
   const { data: requests } = usePendingRequests(profile?.id, isCoach);
   const { data: coaches } = useMyCoaches(Boolean(profile) && !isCoach);
   const lessonsCoachId = isCoach ? profile?.id : coaches?.[0]?.coachId;
-  const { data: lessons } = useLessons(lessonsCoachId, now, addDays(now, 7));
+  const { data: lessons } = useLessons(lessonsCoachId, window.from, window.to);
   const { data: notifications } = useNotifications();
   const markRead = useMarkNotificationRead();
 
