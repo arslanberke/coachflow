@@ -8,6 +8,7 @@ interface StudentRow {
   display_name: string;
   phone: string | null;
   invite_email: string | null;
+  archived_at: string | null;
   created_at: string;
 }
 
@@ -19,6 +20,7 @@ function toStudent(row: StudentRow): Student {
     displayName: row.display_name,
     phone: row.phone,
     inviteEmail: row.invite_email,
+    archivedAt: row.archived_at,
     createdAt: row.created_at,
   };
 }
@@ -47,6 +49,15 @@ export async function addStudent(params: {
     invite_email: params.inviteEmail || null,
     phone: params.phone || null,
   });
+  if (error) throw error;
+}
+
+/** Coach archives (or restores) a student without losing their history. */
+export async function setStudentArchived(studentId: string, archived: boolean) {
+  const { error } = await supabase
+    .from('students')
+    .update({ archived_at: archived ? new Date().toISOString() : null })
+    .eq('id', studentId);
   if (error) throw error;
 }
 

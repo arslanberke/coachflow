@@ -16,6 +16,7 @@ import {
   useAddStudent,
   useMyCoaches,
   useRemoveStudent,
+  useSetStudentArchived,
   useStudents,
 } from '@/features/students/hooks/use-students';
 import { confirmAsync, showAlert } from '@/lib/alert';
@@ -51,6 +52,10 @@ export default function StudentsScreen() {
   const { data: coaches } = useMyCoaches(Boolean(profile) && !isCoach);
   const addStudent = useAddStudent();
   const removeStudent = useRemoveStudent();
+  const setArchived = useSetStudentArchived();
+
+  const activeStudents = (students ?? []).filter((s) => !s.archivedAt);
+  const archivedStudents = (students ?? []).filter((s) => s.archivedAt);
 
   const studentSchema = useMemo(() => makeStudentSchema(t), [t]);
   const { control, handleSubmit, reset } = useForm<StudentFormValues>({
@@ -74,6 +79,25 @@ export default function StudentsScreen() {
         },
         onError: (error) => showAlert(t('students.couldNotAdd'), error.message),
       },
+    );
+  };
+
+  const handleArchive = async (studentId: string, name: string) => {
+    const ok = await confirmAsync(
+      t('students.archiveConfirmTitle'),
+      t('students.archiveConfirmBody', { name }),
+    );
+    if (!ok) return;
+    setArchived.mutate(
+      { studentId, archived: true },
+      { onError: (error) => showAlert(t('students.couldNotArchive'), error.message) },
+    );
+  };
+
+  const handleUnarchive = (studentId: string) => {
+    setArchived.mutate(
+      { studentId, archived: false },
+      { onError: (error) => showAlert(t('students.couldNotArchive'), error.message) },
     );
   };
 
@@ -179,7 +203,7 @@ export default function StudentsScreen() {
           )}
         </View>
 
-        {(students ?? []).map((student) => (
+        {activeStudents.map((student) => (
           <Pressable key={student.id} onPress={() => router.push(`/student/${student.id}`)}>
             <Card className="mb-2">
               <View className="flex-row items-center justify-between">
@@ -197,14 +221,50 @@ export default function StudentsScreen() {
                   </Text>
                 </View>
                 <Button
-                  title={t('common.remove')}
+                  title={t('students.archive')}
                   variant="secondary"
-                  onPress={() => handleRemove(student.id, student.displayName)}
+                  onPress={() => handleArchive(student.id, student.displayName)}
                 />
               </View>
             </Card>
           </Pressable>
         ))}
+
+        {archivedStudents.length > 0 && (
+          <View className="mt-4">
+            <Text className="mb-2 text-lg font-semibold text-ink">
+              {t('students.archivedStudents')}
+            </Text>
+            {archivedStudents.map((student) => (
+              <Pressable key={student.id} onPress={() => router.push(`/student/${student.id}`)}>
+                <Card className="mb-2">
+                  <View className="flex-row items-center justify-between">
+                    <View className="flex-1">
+                      <Text className="text-lg font-semibold text-ink-secondary">
+                        {student.displayName}
+                      </Text>
+                      <Text className="text-sm text-ink-tertiary">
+                        {t('students.archivedLabel')}
+                      </Text>
+                    </View>
+                    <View className="flex-row gap-2">
+                      <Button
+                        title={t('students.unarchive')}
+                        variant="secondary"
+                        onPress={() => handleUnarchive(student.id)}
+                      />
+                      <Button
+                        title={t('common.remove')}
+                        variant="danger"
+                        onPress={() => handleRemove(student.id, student.displayName)}
+                      />
+                    </View>
+                  </View>
+                </Card>
+              </Pressable>
+            ))}
+          </View>
+        )}
 
         {(students ?? []).length === 0 && !showForm && (
           <Card>

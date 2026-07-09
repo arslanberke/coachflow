@@ -13,6 +13,7 @@ interface LessonRow {
   proposed_starts_at: string | null;
   proposed_ends_at: string | null;
   reschedule_by: string | null;
+  requested_at: string | null;
   students: { display_name: string } | null;
 }
 
@@ -29,6 +30,7 @@ function toLesson(row: LessonRow): Lesson {
     proposedStartsAt: row.proposed_starts_at,
     proposedEndsAt: row.proposed_ends_at,
     rescheduleBy: row.reschedule_by,
+    requestedAt: row.requested_at,
     studentName: row.students?.display_name ?? null,
   };
 }
@@ -54,6 +56,9 @@ export async function fetchPendingRequests(coachId: string): Promise<Lesson[]> {
     .select('*, students(display_name)')
     .eq('coach_id', coachId)
     .eq('status', 'requested')
+    // First come, first served: oldest request on top (legacy rows
+    // without a timestamp are treated as oldest).
+    .order('requested_at', { ascending: true, nullsFirst: true })
     .order('starts_at');
   if (error) throw error;
   return (data as LessonRow[]).map(toLesson);
@@ -217,6 +222,15 @@ export async function fetchMyPendingRequests(): Promise<Lesson[]> {
     .order('starts_at');
   if (error) throw error;
   return (data as LessonRow[]).map(toLesson);
+}
+
+/** Coach books one of their open slots directly for a roster student. */
+export async function bookStudent(lessonId: string, studentId: string) {
+  const { error } = await supabase.rpc('book_student', {
+    p_lesson_id: lessonId,
+    p_student_id: studentId,
+  });
+  if (error) throw error;
 }
 
 /** Coach or booked student cancels; the slot reopens and students are notified. */

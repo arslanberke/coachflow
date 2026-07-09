@@ -1,6 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { addStudent, fetchMyCoaches, fetchStudents, removeStudent } from '@/services/students';
+import {
+  addStudent,
+  fetchMyCoaches,
+  fetchStudents,
+  removeStudent,
+  setStudentArchived,
+} from '@/services/students';
 
 /** The coach's roster. */
 export function useStudents(coachId: string | undefined, enabled = true) {
@@ -24,6 +30,15 @@ export function useAddStudent() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: addStudent,
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['students'] }),
+  });
+}
+
+export function useSetStudentArchived() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ studentId, archived }: { studentId: string; archived: boolean }) =>
+      setStudentArchived(studentId, archived),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['students'] }),
   });
 }

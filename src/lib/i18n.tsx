@@ -127,6 +127,13 @@ const en = {
   'lesson.approve': 'Approve',
   'lesson.aStudent': 'A student',
   'lesson.couldNotUpdateRequest': 'Could not update request',
+  'lesson.requestedAt': 'Requested: {time}',
+  'lesson.assignStudent': 'Assign student',
+  'lesson.assignPick': 'Pick a student for this slot:',
+  'lesson.assignConfirmTitle': 'Book lesson',
+  'lesson.assignConfirmBody': 'Book this slot for {name}? The lesson is confirmed immediately.',
+  'lesson.couldNotAssign': 'Could not book',
+  'lesson.noStudentsToAssign': 'No active students on your list yet.',
 
   // Add slot form
   'slot.newOpenSlot': 'New open slot',
@@ -172,6 +179,9 @@ const en = {
   'stats.pendingPayments': 'Pending payments',
   'stats.lessonsWord': 'lessons',
   'stats.unknownStudent': 'Unknown student',
+  'stats.earningsHistory': 'Earnings history',
+  'stats.pkgOne': '1 package',
+  'stats.pkgMany': '{count} packages',
 
   // Students / roster
   'students.myCoaches': 'My coaches',
@@ -189,6 +199,14 @@ const en = {
   'students.removeConfirmBody': 'Remove {name} from your list?',
   'students.couldNotAdd': 'Could not add student',
   'students.couldNotRemove': 'Could not remove',
+  'students.archive': 'Archive',
+  'students.unarchive': 'Restore',
+  'students.archivedStudents': 'Archived students',
+  'students.archivedLabel': 'Archived',
+  'students.archiveConfirmTitle': 'Archive student',
+  'students.archiveConfirmBody':
+    '{name} is hidden from your active list but their lessons and packages are kept. You can restore them anytime.',
+  'students.couldNotArchive': 'Could not update',
   'students.noStudents':
     'No students yet. Add your first student — if you enter the email they use in the app, their account links automatically.',
   'students.nameMin': "Enter the student's name",
@@ -330,6 +348,13 @@ const tr: Record<TranslationKey, string> = {
   'lesson.approve': 'Onayla',
   'lesson.aStudent': 'Bir öğrenci',
   'lesson.couldNotUpdateRequest': 'İstek güncellenemedi',
+  'lesson.requestedAt': 'İstek zamanı: {time}',
+  'lesson.assignStudent': 'Öğrenci ata',
+  'lesson.assignPick': 'Bu saat için bir öğrenci seç:',
+  'lesson.assignConfirmTitle': 'Dersi ata',
+  'lesson.assignConfirmBody': 'Bu saat {name} için ayrılsın mı? Ders hemen onaylanır.',
+  'lesson.couldNotAssign': 'Atanamadı',
+  'lesson.noStudentsToAssign': 'Listende henüz aktif öğrenci yok.',
 
   'slot.newOpenSlot': 'Yeni boş saat',
   'slot.date': 'Tarih',
@@ -371,6 +396,9 @@ const tr: Record<TranslationKey, string> = {
   'stats.pendingPayments': 'Bekleyen ödemeler',
   'stats.lessonsWord': 'ders',
   'stats.unknownStudent': 'Bilinmeyen öğrenci',
+  'stats.earningsHistory': 'Kazanç geçmişi',
+  'stats.pkgOne': '1 paket',
+  'stats.pkgMany': '{count} paket',
 
   'students.myCoaches': 'Koçlarım',
   'students.noCoach': 'Henüz koçun yok. Koçundan, kayıt olduğun e-postayla seni eklemesini iste.',
@@ -387,6 +415,14 @@ const tr: Record<TranslationKey, string> = {
   'students.removeConfirmBody': '{name} listenden kaldırılsın mı?',
   'students.couldNotAdd': 'Öğrenci eklenemedi',
   'students.couldNotRemove': 'Kaldırılamadı',
+  'students.archive': 'Arşivle',
+  'students.unarchive': 'Geri al',
+  'students.archivedStudents': 'Arşivlenmiş öğrenciler',
+  'students.archivedLabel': 'Arşivde',
+  'students.archiveConfirmTitle': 'Öğrenciyi arşivle',
+  'students.archiveConfirmBody':
+    '{name} aktif listenden gizlenir ama dersleri ve paketleri korunur. İstediğin zaman geri alabilirsin.',
+  'students.couldNotArchive': 'Güncellenemedi',
   'students.noStudents':
     'Henüz öğrenci yok. İlk öğrencini ekle — uygulamada kullandığı e-postayı girersen hesabı otomatik bağlanır.',
   'students.nameMin': 'Öğrencinin adını gir',

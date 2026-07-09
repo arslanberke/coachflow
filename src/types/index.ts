@@ -40,6 +40,7 @@ export interface Student {
   displayName: string;
   phone: string | null;
   inviteEmail: string | null;
+  archivedAt: string | null; // set when the coach archives this student
   createdAt: string;
 }
 
@@ -56,6 +57,7 @@ export interface Lesson {
   proposedStartsAt: string | null; // pending reschedule proposal, if any
   proposedEndsAt: string | null;
   rescheduleBy: string | null; // profile id of whoever proposed it
+  requestedAt: string | null; // when the pending request was made
   studentName?: string | null; // joined display_name, when available
 }
 
