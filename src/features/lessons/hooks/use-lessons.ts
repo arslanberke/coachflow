@@ -17,6 +17,7 @@ import {
   proposeReschedule,
   requestLesson,
   respondReschedule,
+  sendLessonReminders,
   updateLessonNotes,
   withdrawRequest,
 } from '@/services/lessons';
@@ -90,6 +91,13 @@ export function useCompletePastLessons(enabled: boolean) {
       })
       .catch(() => {
         // Non-fatal: history simply refreshes on the next launch.
+      });
+    void sendLessonReminders()
+      .then(() => {
+        void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      })
+      .catch(() => {
+        // Non-fatal: reminders go out on the next launch instead.
       });
   }, [enabled, queryClient]);
 }

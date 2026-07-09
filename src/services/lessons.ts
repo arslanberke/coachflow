@@ -180,6 +180,15 @@ export async function completePastLessons() {
   if (error) throw error;
 }
 
+/**
+ * Creates in-app reminder notifications for lessons starting within 24 h.
+ * Idempotent; called on app launch.
+ */
+export async function sendLessonReminders() {
+  const { error } = await supabase.rpc('send_lesson_reminders');
+  if (error) throw error;
+}
+
 /** Coach or booked student proposes a new time for a confirmed lesson. */
 export async function proposeReschedule(lessonId: string, startsAt: Date, endsAt: Date) {
   const { error } = await supabase.rpc('propose_reschedule', {
