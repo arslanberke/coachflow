@@ -22,6 +22,7 @@ export interface Profile {
   fullName: string;
   phone: string | null;
   avatarUrl: string | null;
+  coachingTypeId: string | null;
   createdAt: string;
 }
 

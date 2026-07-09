@@ -239,6 +239,11 @@ function StudentPackagesAndHistory({ enabled }: { enabled: boolean }) {
             {formatDateTime(lesson.startsAt)}
           </Text>
           {lesson.location && <Text className="text-sm text-ink-secondary">{lesson.location}</Text>}
+          {lesson.notes && (
+            <Text className="mt-1 text-sm leading-5 text-ink-secondary">
+              Coach’s note: {lesson.notes}
+            </Text>
+          )}
         </Card>
       ))}
       {(history ?? []).length === 0 && (

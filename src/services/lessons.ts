@@ -123,6 +123,15 @@ export async function fetchCompletedThisMonth(coachId: string): Promise<number> 
   return count ?? 0;
 }
 
+/** Coach writes or edits the note on one of their lessons. */
+export async function updateLessonNotes(lessonId: string, notes: string) {
+  const { error } = await supabase
+    .from('lessons')
+    .update({ notes: notes.trim() || null })
+    .eq('id', lessonId);
+  if (error) throw error;
+}
+
 /** Coach removes an open (unbooked) slot entirely. */
 export async function deleteSlot(lessonId: string) {
   const { error } = await supabase
