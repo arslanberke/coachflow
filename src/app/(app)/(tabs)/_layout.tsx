@@ -3,6 +3,8 @@ import { Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
 
 import { Colors } from '@/constants/theme';
+import { useRealtimeUpdates } from '@/features/notifications/hooks/use-realtime-updates';
+import { useNotifications } from '@/features/notifications/hooks/use-notifications';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -14,6 +16,11 @@ function tabIcon(name: IconName) {
 }
 
 export default function TabsLayout() {
+  useRealtimeUpdates();
+
+  const { data: notifications } = useNotifications();
+  const unreadCount = (notifications ?? []).filter((n) => !n.readAt).length;
+
   return (
     <Tabs
       screenOptions={{
@@ -22,7 +29,16 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: Colors.inkTertiary,
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Dashboard', tabBarIcon: tabIcon('home') }} />
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Dashboard',
+          tabBarIcon: tabIcon('home'),
+          // Unread notification count as a badge on the Dashboard tab.
+          tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
+          tabBarBadgeStyle: { backgroundColor: Colors.danger, color: '#fff' },
+        }}
+      />
       <Tabs.Screen
         name="calendar"
         options={{ title: 'Calendar', tabBarIcon: tabIcon('calendar') }}
