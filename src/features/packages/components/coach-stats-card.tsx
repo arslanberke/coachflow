@@ -31,6 +31,7 @@ export function CoachStatsCard({ coachId }: { coachId: string }) {
   const sold = monthPackages ?? [];
   const revenueCents = sold.reduce((sum, pkg) => sum + (pkg.priceCents ?? 0), 0);
   const renewals = studentsNeedingRenewal(allPackages ?? []);
+  const unpaid = (allPackages ?? []).filter((pkg) => !pkg.isPaid);
 
   return (
     <View className="mb-4">
@@ -53,11 +54,24 @@ export function CoachStatsCard({ coachId }: { coachId: string }) {
         </View>
       </Card>
       {renewals.length > 0 && (
-        <Card>
+        <Card className="mb-2">
           <Text className="text-base font-semibold text-ink">Renewals needed</Text>
           <Text className="text-sm leading-5 text-ink-secondary">
             {renewals.join(', ')} used up all their lesson credits — time to sell a new package.
           </Text>
+        </Card>
+      )}
+      {unpaid.length > 0 && (
+        <Card>
+          <Text className="text-base font-semibold text-ink">Pending payments</Text>
+          {unpaid.map((pkg) => (
+            <Text key={pkg.id} className="mt-1 text-sm leading-5 text-ink-secondary">
+              {pkg.studentName ?? 'Unknown student'} — {pkg.totalLessons} lessons
+              {pkg.priceCents != null
+                ? ` (${(pkg.priceCents / 100).toLocaleString()} ${pkg.currency})`
+                : ''}
+            </Text>
+          ))}
         </Card>
       )}
     </View>

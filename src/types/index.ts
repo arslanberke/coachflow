@@ -53,6 +53,9 @@ export interface Lesson {
   status: LessonStatus;
   location: string | null;
   notes: string | null;
+  proposedStartsAt: string | null; // pending reschedule proposal, if any
+  proposedEndsAt: string | null;
+  rescheduleBy: string | null; // profile id of whoever proposed it
   studentName?: string | null; // joined display_name, when available
 }
 
@@ -63,6 +66,7 @@ export interface LessonPackage {
   studentId: string;
   totalLessons: number;
   usedLessons: number;
+  isPaid: boolean;
   priceCents: number | null;
   currency: string;
   createdAt: string;

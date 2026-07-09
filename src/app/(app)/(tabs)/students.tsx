@@ -219,9 +219,20 @@ function StudentPackagesAndHistory({ enabled }: { enabled: boolean }) {
       <Text className="mb-2 text-lg font-semibold text-ink">My packages</Text>
       {(packages ?? []).map((pkg) => (
         <Card key={pkg.id} className="mb-2">
-          <Text className="text-base font-semibold text-ink">
-            {pkg.totalLessons - pkg.usedLessons} of {pkg.totalLessons} lessons left
-          </Text>
+          <View className="flex-row items-center justify-between">
+            <Text className="text-base font-semibold text-ink">
+              {pkg.totalLessons - pkg.usedLessons} of {pkg.totalLessons} lessons left
+            </Text>
+            <View
+              className={`rounded-full px-3 py-1 ${pkg.isPaid ? 'bg-success-light' : 'bg-warning-light'}`}
+            >
+              <Text
+                className={`text-sm font-semibold ${pkg.isPaid ? 'text-success' : 'text-warning'}`}
+              >
+                {pkg.isPaid ? 'Paid' : 'Payment pending'}
+              </Text>
+            </View>
+          </View>
         </Card>
       ))}
       {(packages ?? []).length === 0 && (

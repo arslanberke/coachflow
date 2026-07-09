@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { PendingRequestCard } from '@/features/lessons/components/pending-request-card';
+import { WeekSummaryCard } from '@/features/lessons/components/week-summary-card';
 import { useLessons, usePendingRequests } from '@/features/lessons/hooks/use-lessons';
 import {
   useMarkNotificationRead,
@@ -58,6 +59,8 @@ export default function DashboardScreen() {
         </Card>
 
         {isCoach && profile && <CoachStatsCard coachId={profile.id} />}
+
+        {isCoach && profile && <WeekSummaryCard coachId={profile.id} />}
 
         {isCoach && (requests ?? []).length > 0 && (
           <View className="mb-4">

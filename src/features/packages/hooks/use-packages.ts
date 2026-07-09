@@ -5,6 +5,7 @@ import {
   fetchMyPackages,
   fetchPackagesThisMonth,
   fetchStudentPackages,
+  setPackagePaid,
 } from '@/services/packages';
 
 /** Packages of one roster student (coach's student detail page). */
@@ -38,6 +39,15 @@ export function useCreatePackage() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: createPackage,
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['packages'] }),
+  });
+}
+
+export function useSetPackagePaid() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ packageId, isPaid }: { packageId: string; isPaid: boolean }) =>
+      setPackagePaid(packageId, isPaid),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['packages'] }),
   });
 }

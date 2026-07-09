@@ -7,6 +7,7 @@ interface PackageRow {
   student_id: string;
   total_lessons: number;
   used_lessons: number;
+  is_paid: boolean;
   price_cents: number | null;
   currency: string;
   created_at: string;
@@ -20,6 +21,7 @@ function toPackage(row: PackageRow): LessonPackage {
     studentId: row.student_id,
     totalLessons: row.total_lessons,
     usedLessons: row.used_lessons,
+    isPaid: row.is_paid,
     priceCents: row.price_cents,
     currency: row.currency,
     createdAt: row.created_at,
@@ -68,12 +70,23 @@ export async function createPackage(params: {
   studentId: string;
   totalLessons: number;
   priceCents?: number;
+  isPaid?: boolean;
 }) {
   const { error } = await supabase.from('lesson_packages').insert({
     coach_id: params.coachId,
     student_id: params.studentId,
     total_lessons: params.totalLessons,
     price_cents: params.priceCents ?? null,
+    is_paid: params.isPaid ?? false,
   });
+  if (error) throw error;
+}
+
+/** Coach marks a package's payment as received (or reverts it). */
+export async function setPackagePaid(packageId: string, isPaid: boolean) {
+  const { error } = await supabase
+    .from('lesson_packages')
+    .update({ is_paid: isPaid })
+    .eq('id', packageId);
   if (error) throw error;
 }

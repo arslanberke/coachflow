@@ -12,7 +12,9 @@ import {
   fetchMyHistory,
   fetchPendingRequests,
   fetchStudentHistory,
+  proposeReschedule,
   requestLesson,
+  respondReschedule,
   updateLessonNotes,
 } from '@/services/lessons';
 
@@ -122,6 +124,24 @@ export function useUpdateLessonNotes() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['lessons'] });
     },
+  });
+}
+
+export function useProposeReschedule() {
+  const invalidate = useInvalidateLessons();
+  return useMutation({
+    mutationFn: ({ lessonId, startsAt, endsAt }: { lessonId: string; startsAt: Date; endsAt: Date }) =>
+      proposeReschedule(lessonId, startsAt, endsAt),
+    onSuccess: invalidate,
+  });
+}
+
+export function useRespondReschedule() {
+  const invalidate = useInvalidateLessons();
+  return useMutation({
+    mutationFn: ({ lessonId, accept }: { lessonId: string; accept: boolean }) =>
+      respondReschedule(lessonId, accept),
+    onSuccess: invalidate,
   });
 }
 
