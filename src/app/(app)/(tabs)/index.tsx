@@ -17,6 +17,7 @@ import {
   useNotifications,
 } from '@/features/notifications/hooks/use-notifications';
 import { CoachStatsCard } from '@/features/packages/components/coach-stats-card';
+import { EarningsHistoryCard } from '@/features/packages/components/earnings-history-card';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import { useMyCoaches } from '@/features/students/hooks/use-students';
 import { addDays, formatDateTime } from '@/lib/dates';
@@ -67,6 +68,8 @@ export default function DashboardScreen() {
         </Card>
 
         {isCoach && profile && <CoachStatsCard coachId={profile.id} />}
+
+        {isCoach && profile && <EarningsHistoryCard />}
 
         {isCoach && profile && <WeekSummaryCard coachId={profile.id} />}
 

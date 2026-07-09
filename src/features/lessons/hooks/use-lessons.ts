@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
 import {
+  bookStudent,
   cancelLesson,
   completePastLessons,
   createSlot,
@@ -116,6 +117,15 @@ export function useDeleteSlot() {
 export function useRequestLesson() {
   const invalidate = useInvalidateLessons();
   return useMutation({ mutationFn: requestLesson, onSuccess: invalidate });
+}
+
+export function useBookStudent() {
+  const invalidate = useInvalidateLessons();
+  return useMutation({
+    mutationFn: ({ lessonId, studentId }: { lessonId: string; studentId: string }) =>
+      bookStudent(lessonId, studentId),
+    onSuccess: invalidate,
+  });
 }
 
 export function useDecideLesson() {

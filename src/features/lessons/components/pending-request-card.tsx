@@ -25,7 +25,13 @@ export function PendingRequestCard({ lesson }: { lesson: Lesson }) {
       <Text className="text-base font-semibold text-ink">
         {lesson.studentName ?? t('lesson.aStudent')}
       </Text>
-      <Text className="mb-3 text-sm text-ink-secondary">{formatDateTime(lesson.startsAt)}</Text>
+      <Text className="text-sm text-ink-secondary">{formatDateTime(lesson.startsAt)}</Text>
+      {lesson.requestedAt && (
+        <Text className="text-xs text-ink-tertiary">
+          {t('lesson.requestedAt', { time: formatDateTime(lesson.requestedAt) })}
+        </Text>
+      )}
+      <View className="mb-3" />
       <View className="flex-row gap-2">
         <View className="flex-1">
           <Button title={t('lesson.approve')} onPress={() => handleDecide(true)} loading={decide.isPending} />

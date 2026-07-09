@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { AssignStudentForm } from '@/features/lessons/components/assign-student-form';
 import { RescheduleForm } from '@/features/lessons/components/reschedule-form';
 import {
   useCancelLesson,
@@ -44,6 +45,7 @@ export function LessonCard({ lesson, isCoach }: LessonCardProps) {
   const respondReschedule = useRespondReschedule();
   const withdrawRequest = useWithdrawRequest();
   const [showReschedule, setShowReschedule] = useState(false);
+  const [showAssign, setShowAssign] = useState(false);
 
   const hasProposal = lesson.status === 'confirmed' && Boolean(lesson.proposedStartsAt);
   const proposedByMe = hasProposal && lesson.rescheduleBy === profile?.id;
@@ -149,10 +151,17 @@ export function LessonCard({ lesson, isCoach }: LessonCardProps) {
 
       {showReschedule && <RescheduleForm lesson={lesson} onDone={() => setShowReschedule(false)} />}
 
+      {showAssign && <AssignStudentForm lesson={lesson} onDone={() => setShowAssign(false)} />}
+
       <View className="mt-3 flex-row gap-2">
         {!isCoach && lesson.status === 'available' && (
           <View className="flex-1">
             <Button title={t('lesson.requestSlot')} onPress={handleRequest} loading={requestLesson.isPending} />
+          </View>
+        )}
+        {isCoach && lesson.status === 'available' && !showAssign && (
+          <View className="flex-1">
+            <Button title={t('lesson.assignStudent')} onPress={() => setShowAssign(true)} />
           </View>
         )}
         {isCoach && lesson.status === 'available' && (
