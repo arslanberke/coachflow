@@ -3,7 +3,9 @@ import { Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
 
 import { Colors } from '@/constants/theme';
+import { useCompletePastLessons } from '@/features/lessons/hooks/use-lessons';
 import { useRealtimeUpdates } from '@/features/notifications/hooks/use-realtime-updates';
+import { useAuthStore } from '@/store/auth-store';
 import { useNotifications } from '@/features/notifications/hooks/use-notifications';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -17,6 +19,7 @@ function tabIcon(name: IconName) {
 
 export default function TabsLayout() {
   useRealtimeUpdates();
+  useCompletePastLessons(Boolean(useAuthStore((s) => s.session)));
 
   const { data: notifications } = useNotifications();
   const unreadCount = (notifications ?? []).filter((n) => !n.readAt).length;
