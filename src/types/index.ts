@@ -30,3 +30,38 @@ export interface CoachingType {
   name: string; // e.g. "Tennis", "Padel", "Piano"
   slug: string;
 }
+
+/** A roster entry: a student managed by a coach. */
+export interface Student {
+  id: string;
+  coachId: string;
+  profileId: string | null; // null until the student signs up with invite_email
+  displayName: string;
+  phone: string | null;
+  inviteEmail: string | null;
+  createdAt: string;
+}
+
+/** A time slot on a coach's calendar (see LessonStatus for the lifecycle). */
+export interface Lesson {
+  id: string;
+  coachId: string;
+  studentId: string | null;
+  startsAt: string;
+  endsAt: string;
+  status: LessonStatus;
+  location: string | null;
+  notes: string | null;
+  studentName?: string | null; // joined display_name, when available
+}
+
+/** In-app notification (push delivery comes in a later sprint). */
+export interface AppNotification {
+  id: string;
+  type: string; // 'slot_opened' | 'booking_requested' | 'booking_confirmed' | ...
+  title: string;
+  body: string;
+  data: Record<string, unknown>;
+  readAt: string | null;
+  createdAt: string;
+}

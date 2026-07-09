@@ -2,11 +2,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
+import { showAlert } from '@/lib/alert';
 import { signUpSchema, type SignUpFormValues } from '@/features/auth/schemas';
 import { signUp } from '@/services/auth';
 
@@ -27,12 +28,9 @@ export default function SignUpScreen() {
     setIsSubmitting(true);
     try {
       await signUp(values);
-      Alert.alert(
-        'Check your inbox',
-        'We sent you a confirmation email. Confirm it, then log in.',
-      );
+      showAlert('Check your inbox', 'We sent you a confirmation email. Confirm it, then log in.');
     } catch (error) {
-      Alert.alert('Sign up failed', error instanceof Error ? error.message : 'Please try again.');
+      showAlert('Sign up failed', error instanceof Error ? error.message : 'Please try again.');
     } finally {
       setIsSubmitting(false);
     }

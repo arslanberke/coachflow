@@ -1,13 +1,16 @@
 import { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
+import { NotificationPreferencesSection } from '@/features/notifications/components/notification-preferences-section';
+import { useProfile } from '@/features/profile/hooks/use-profile';
+import { showAlert } from '@/lib/alert';
 import { signOut } from '@/services/auth';
 
 export default function SettingsScreen() {
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const { data: profile } = useProfile();
 
   const handleSignOut = async () => {
     setIsSigningOut(true);
@@ -16,7 +19,7 @@ export default function SettingsScreen() {
       // automatically navigates back to the login screen.
       await signOut();
     } catch (error) {
-      Alert.alert('Sign out failed', error instanceof Error ? error.message : 'Please try again.');
+      showAlert('Sign out failed', error instanceof Error ? error.message : 'Please try again.');
       setIsSigningOut(false);
     }
   };
@@ -24,12 +27,7 @@ export default function SettingsScreen() {
   return (
     <Screen>
       <View className="pt-4">
-        <Card className="mb-6">
-          <Text className="mb-1 text-lg font-semibold text-ink">Coming soon</Text>
-          <Text className="text-base leading-6 text-ink-secondary">
-            Notification preferences, dark mode and account settings will live here.
-          </Text>
-        </Card>
+        {profile?.role === 'student' && <NotificationPreferencesSection userId={profile.id} />}
 
         <Button title="Log out" onPress={handleSignOut} variant="danger" loading={isSigningOut} />
       </View>
