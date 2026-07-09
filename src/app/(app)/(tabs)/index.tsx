@@ -10,6 +10,7 @@ import {
   useMarkNotificationRead,
   useNotifications,
 } from '@/features/notifications/hooks/use-notifications';
+import { CoachStatsCard } from '@/features/packages/components/coach-stats-card';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import { useMyCoaches } from '@/features/students/hooks/use-students';
 import { addDays, formatDateTime } from '@/lib/dates';
@@ -55,6 +56,8 @@ export default function DashboardScreen() {
             {profile?.fullName || '...'} ({isCoach ? 'Coach' : 'Student'})
           </Text>
         </Card>
+
+        {isCoach && profile && <CoachStatsCard coachId={profile.id} />}
 
         {isCoach && (requests ?? []).length > 0 && (
           <View className="mb-4">

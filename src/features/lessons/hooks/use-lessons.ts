@@ -7,6 +7,7 @@ import {
   createSlot,
   decideLesson,
   deleteSlot,
+  fetchCompletedThisMonth,
   fetchLessons,
   fetchMyHistory,
   fetchPendingRequests,
@@ -47,6 +48,15 @@ export function useMyHistory(enabled = true) {
     queryKey: ['lessons', 'history', 'mine'],
     queryFn: fetchMyHistory,
     enabled,
+  });
+}
+
+/** Count of the coach's completed lessons in the current month. */
+export function useCompletedThisMonth(coachId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: ['lessons', 'completed-month', coachId],
+    queryFn: () => fetchCompletedThisMonth(coachId as string),
+    enabled: Boolean(coachId) && enabled,
   });
 }
 

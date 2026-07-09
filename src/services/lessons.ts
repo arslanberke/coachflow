@@ -88,20 +88,39 @@ export async function fetchMyHistory(): Promise<Lesson[]> {
   return (data as LessonRow[]).map(toLesson);
 }
 
-/** Coach publishes an open slot. */
+const WEEK_MS = 7 * 24 * 60 * 60_000;
+
+/** Coach publishes an open slot, optionally repeated weekly. */
 export async function createSlot(params: {
   coachId: string;
   startsAt: Date;
   endsAt: Date;
   location?: string;
+  repeatWeeks?: number;
 }) {
-  const { error } = await supabase.from('lessons').insert({
+  const weeks = Math.max(1, params.repeatWeeks ?? 1);
+  const rows = Array.from({ length: weeks }, (_, i) => ({
     coach_id: params.coachId,
-    starts_at: params.startsAt.toISOString(),
-    ends_at: params.endsAt.toISOString(),
+    starts_at: new Date(params.startsAt.getTime() + i * WEEK_MS).toISOString(),
+    ends_at: new Date(params.endsAt.getTime() + i * WEEK_MS).toISOString(),
     location: params.location ?? null,
-  });
+  }));
+  const { error } = await supabase.from('lessons').insert(rows);
   if (error) throw error;
+}
+
+/** Number of the coach's completed lessons since the start of the current month. */
+export async function fetchCompletedThisMonth(coachId: string): Promise<number> {
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const { count, error } = await supabase
+    .from('lessons')
+    .select('id', { count: 'exact', head: true })
+    .eq('coach_id', coachId)
+    .eq('status', 'completed')
+    .gte('starts_at', monthStart.toISOString());
+  if (error) throw error;
+  return count ?? 0;
 }
 
 /** Coach removes an open (unbooked) slot entirely. */
