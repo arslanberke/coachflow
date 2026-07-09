@@ -1,0 +1,104 @@
+import { supabase } from '@/services/supabase';
+import type { Lesson, LessonStatus } from '@/types';
+
+interface LessonRow {
+  id: string;
+  coach_id: string;
+  student_id: string | null;
+  starts_at: string;
+  ends_at: string;
+  status: LessonStatus;
+  location: string | null;
+  notes: string | null;
+  students: { display_name: string } | null;
+}
+
+function toLesson(row: LessonRow): Lesson {
+  return {
+    id: row.id,
+    coachId: row.coach_id,
+    studentId: row.student_id,
+    startsAt: row.starts_at,
+    endsAt: row.ends_at,
+    status: row.status,
+    location: row.location,
+    notes: row.notes,
+    studentName: row.students?.display_name ?? null,
+  };
+}
+
+/** Lessons of one coach within a time range (works for coach and roster students). */
+export async function fetchLessons(coachId: string, from: Date, to: Date): Promise<Lesson[]> {
+  const { data, error } = await supabase
+    .from('lessons')
+    .select('*, students(display_name)')
+    .eq('coach_id', coachId)
+    .gte('starts_at', from.toISOString())
+    .lt('starts_at', to.toISOString())
+    .neq('status', 'cancelled')
+    .order('starts_at');
+  if (error) throw error;
+  return (data as LessonRow[]).map(toLesson);
+}
+
+/** Pending requests on the coach's calendar (dashboard). */
+export async function fetchPendingRequests(coachId: string): Promise<Lesson[]> {
+  const { data, error } = await supabase
+    .from('lessons')
+    .select('*, students(display_name)')
+    .eq('coach_id', coachId)
+    .eq('status', 'requested')
+    .order('starts_at');
+  if (error) throw error;
+  return (data as LessonRow[]).map(toLesson);
+}
+
+/** Coach publishes an open slot. */
+export async function createSlot(params: {
+  coachId: string;
+  startsAt: Date;
+  endsAt: Date;
+  location?: string;
+}) {
+  const { error } = await supabase.from('lessons').insert({
+    coach_id: params.coachId,
+    starts_at: params.startsAt.toISOString(),
+    ends_at: params.endsAt.toISOString(),
+    location: params.location ?? null,
+  });
+  if (error) throw error;
+}
+
+/** Coach removes an open (unbooked) slot entirely. */
+export async function deleteSlot(lessonId: string) {
+  const { error } = await supabase
+    .from('lessons')
+    .delete()
+    .eq('id', lessonId)
+    .eq('status', 'available');
+  if (error) throw error;
+}
+
+// State transitions live in database functions so the rules are enforced
+// server-side (see supabase/migrations/0002_lesson_booking.sql).
+
+/** Student asks to book an available slot. */
+export async function requestLesson(lessonId: string) {
+  const { error } = await supabase.rpc('request_lesson', { p_lesson_id: lessonId });
+  if (error) throw error;
+}
+
+/** Coach approves (true) or rejects (false) a pending request. */
+export async function decideLesson(lessonId: string, approve: boolean) {
+  const { error } = await supabase.rpc('decide_lesson', {
+    p_lesson_id: lessonId,
+    p_approve: approve,
+  });
+  if (error) throw error;
+}
+
+/** Coach or booked student cancels; the slot reopens and students are notified. */
+export async function cancelLesson(lessonId: string) {
+  const { error } = await supabase.rpc('cancel_lesson', { p_lesson_id: lessonId });
+  if (error) throw error;
+}

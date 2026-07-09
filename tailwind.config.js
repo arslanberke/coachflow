@@ -19,7 +19,14 @@ module.exports = {
           tertiary: '#AEAEB2',
         },
         danger: '#FF3B30',
-        success: '#34C759',
+        success: {
+          DEFAULT: '#34C759',
+          light: '#E4F8EA',
+        },
+        warning: {
+          DEFAULT: '#FF9500',
+          light: '#FFF3E0',
+        },
       },
       borderRadius: {
         card: '20px',

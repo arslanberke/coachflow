@@ -12,6 +12,9 @@ This repository contains the **Sprint 1 foundation**: project setup, navigation,
 - **Tab navigation**: Dashboard, Calendar, Students, Profile — plus a Settings screen with logout.
 - **Database schema** ready in `supabase/migrations/` (profiles, students, lesson packages, lessons, notifications).
 - **Light mode** design system (dark mode ready to add later).
+- **Lesson booking (Sprint 2)**: coaches publish open slots on a weekly calendar, students request them, coaches approve/decline, and cancellations reopen the slot and alert other students.
+- **Student roster (Sprint 2)**: coaches add students by email; when that student signs up, their account links automatically.
+- **Slot alert preferences (Sprint 2)**: students choose which days/times they want "a slot opened up" alerts for (Settings screen).
 
 ## 2. Tech stack (and why, in plain English)
 
@@ -73,7 +76,7 @@ Then install the **Expo Go** app on your iPhone from the App Store and scan the 
 ## 5. Connecting Supabase (one-time setup)
 
 1. Go to [supabase.com](https://supabase.com), create a free account and a new project (pick a region close to you, e.g. Frankfurt).
-2. In the project, open **SQL Editor**, paste the contents of `supabase/migrations/0001_initial_schema.sql` and click **Run**. This creates all the tables.
+2. In the project, open **SQL Editor** and run each file in `supabase/migrations/` **in order** (paste the contents of `0001_initial_schema.sql`, click **Run**, then do the same with `0002_lesson_booking.sql`). This creates all the tables and booking rules.
 3. Open **Project Settings → API** and copy:
    - **Project URL** → put into `.env` as `EXPO_PUBLIC_SUPABASE_URL`
    - **anon public** key → put into `.env` as `EXPO_PUBLIC_SUPABASE_ANON_KEY`

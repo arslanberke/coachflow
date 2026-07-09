@@ -1,12 +1,37 @@
 import { Link } from 'expo-router';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
-import { useAuthStore } from '@/store/auth-store';
+import { PendingRequestCard } from '@/features/lessons/components/pending-request-card';
+import { useLessons, usePendingRequests } from '@/features/lessons/hooks/use-lessons';
+import {
+  useMarkNotificationRead,
+  useNotifications,
+} from '@/features/notifications/hooks/use-notifications';
+import { useProfile } from '@/features/profile/hooks/use-profile';
+import { useMyCoaches } from '@/features/students/hooks/use-students';
+import { addDays, formatDateTime } from '@/lib/dates';
 
+/**
+ * Dashboard.
+ * Coach: pending booking requests + the next 7 days of confirmed lessons.
+ * Student: upcoming confirmed lessons + notification feed (slot openings etc).
+ */
 export default function DashboardScreen() {
-  const session = useAuthStore((s) => s.session);
+  const { data: profile } = useProfile();
+  const isCoach = profile?.role === 'coach';
+
+  const now = new Date();
+  const { data: requests } = usePendingRequests(profile?.id, isCoach);
+  const { data: coaches } = useMyCoaches(Boolean(profile) && !isCoach);
+  const lessonsCoachId = isCoach ? profile?.id : coaches?.[0]?.coachId;
+  const { data: lessons } = useLessons(lessonsCoachId, now, addDays(now, 7));
+  const { data: notifications } = useNotifications();
+  const markRead = useMarkNotificationRead();
+
+  const upcoming = (lessons ?? []).filter((l) => l.status === 'confirmed');
+  const unread = (notifications ?? []).filter((n) => !n.readAt);
 
   return (
     <Screen>
@@ -19,17 +44,62 @@ export default function DashboardScreen() {
         </View>
 
         <Card className="mb-4">
-          <Text className="mb-1 text-sm text-ink-secondary">Logged in as</Text>
-          <Text className="text-lg font-semibold text-ink">{session?.user.email}</Text>
-        </Card>
-
-        <Card>
-          <Text className="mb-1 text-lg font-semibold text-ink">Coming soon</Text>
-          <Text className="text-base leading-6 text-ink-secondary">
-            Your upcoming lessons, booking requests and cancellation alerts will appear here in
-            the next sprint.
+          <Text className="mb-1 text-sm text-ink-secondary">Welcome back</Text>
+          <Text className="text-lg font-semibold text-ink">
+            {profile?.fullName || '...'} ({isCoach ? 'Coach' : 'Student'})
           </Text>
         </Card>
+
+        {isCoach && (requests ?? []).length > 0 && (
+          <View className="mb-4">
+            <Text className="mb-2 text-lg font-semibold text-ink">Pending requests</Text>
+            {(requests ?? []).map((lesson) => (
+              <PendingRequestCard key={lesson.id} lesson={lesson} />
+            ))}
+          </View>
+        )}
+
+        {unread.length > 0 && (
+          <View className="mb-4">
+            <Text className="mb-2 text-lg font-semibold text-ink">Notifications</Text>
+            {unread.map((notification) => (
+              <Pressable
+                key={notification.id}
+                onPress={() => markRead.mutate(notification.id)}
+              >
+                <Card className="mb-2">
+                  <Text className="text-base font-semibold text-ink">{notification.title}</Text>
+                  <Text className="text-sm leading-5 text-ink-secondary">
+                    {notification.body}
+                  </Text>
+                  <Text className="mt-1 text-xs text-ink-tertiary">Tap to mark as read</Text>
+                </Card>
+              </Pressable>
+            ))}
+          </View>
+        )}
+
+        <Text className="mb-2 text-lg font-semibold text-ink">Next 7 days</Text>
+        {upcoming.map((lesson) => (
+          <Card key={lesson.id} className="mb-2">
+            <Text className="text-base font-semibold text-ink">
+              {formatDateTime(lesson.startsAt)}
+            </Text>
+            {isCoach && lesson.studentName && (
+              <Text className="text-sm text-ink-secondary">{lesson.studentName}</Text>
+            )}
+            {lesson.location && (
+              <Text className="text-sm text-ink-secondary">{lesson.location}</Text>
+            )}
+          </Card>
+        ))}
+        {upcoming.length === 0 && (
+          <Card>
+            <Text className="text-base leading-6 text-ink-secondary">
+              No confirmed lessons in the next 7 days.
+            </Text>
+          </Card>
+        )}
       </View>
     </Screen>
   );

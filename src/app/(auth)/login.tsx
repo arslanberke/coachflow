@@ -2,11 +2,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
+import { showAlert } from '@/lib/alert';
 import { loginSchema, type LoginFormValues } from '@/features/auth/schemas';
 import { signIn } from '@/services/auth';
 
@@ -25,7 +26,7 @@ export default function LoginScreen() {
       // the root layout automatically switches to the app screens.
       await signIn(values.email, values.password);
     } catch (error) {
-      Alert.alert('Login failed', error instanceof Error ? error.message : 'Please try again.');
+      showAlert('Login failed', error instanceof Error ? error.message : 'Please try again.');
     } finally {
       setIsSubmitting(false);
     }
