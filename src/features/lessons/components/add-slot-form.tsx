@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Text, View } from 'react-native';
 import { z } from 'zod';
@@ -8,16 +9,19 @@ import { Card } from '@/components/ui/card';
 import { TextField } from '@/components/ui/text-field';
 import { useCreateSlot } from '@/features/lessons/hooks/use-lessons';
 import { showAlert } from '@/lib/alert';
+import { useI18n, type Translate } from '@/lib/i18n';
 
-const slotSchema = z.object({
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use the format YYYY-MM-DD, e.g. 2026-07-15'),
-  startTime: z.string().regex(/^\d{2}:\d{2}$/, 'Use the format HH:MM, e.g. 14:00'),
-  durationMinutes: z.coerce.number().int().min(15, 'At least 15 minutes').max(480, 'Too long'),
-  location: z.string().optional(),
-  repeatWeeks: z.coerce.number().int().min(1, 'At least 1 week').max(12, 'At most 12 weeks'),
-});
+function makeSlotSchema(t: Translate) {
+  return z.object({
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, t('slot.dateFormat')),
+    startTime: z.string().regex(/^\d{2}:\d{2}$/, t('slot.timeFormat')),
+    durationMinutes: z.coerce.number().int().min(15, t('slot.minDuration')).max(480, t('slot.tooLong')),
+    location: z.string().optional(),
+    repeatWeeks: z.coerce.number().int().min(1, t('slot.minWeeks')).max(12, t('slot.maxWeeks')),
+  });
+}
 
-type SlotFormValues = z.input<typeof slotSchema>;
+type SlotFormValues = z.input<ReturnType<typeof makeSlotSchema>>;
 
 interface AddSlotFormProps {
   coachId: string;
@@ -26,8 +30,10 @@ interface AddSlotFormProps {
 
 /** Coach publishes a new open slot (simple text inputs keep it cross-platform). */
 export function AddSlotForm({ coachId, onDone }: AddSlotFormProps) {
+  const { t } = useI18n();
   const createSlot = useCreateSlot();
 
+  const slotSchema = useMemo(() => makeSlotSchema(t), [t]);
   const { control, handleSubmit } = useForm<SlotFormValues>({
     resolver: zodResolver(slotSchema),
     defaultValues: { date: '', startTime: '', durationMinutes: '60', location: '', repeatWeeks: '1' },
@@ -37,7 +43,7 @@ export function AddSlotForm({ coachId, onDone }: AddSlotFormProps) {
     const parsed = slotSchema.parse(values);
     const startsAt = new Date(`${parsed.date}T${parsed.startTime}:00`);
     if (Number.isNaN(startsAt.getTime())) {
-      showAlert('Invalid date', 'Please check the date and time.');
+      showAlert(t('slot.invalidDate'), t('slot.invalidDateBody'));
       return;
     }
     const endsAt = new Date(startsAt.getTime() + parsed.durationMinutes * 60_000);
@@ -51,20 +57,20 @@ export function AddSlotForm({ coachId, onDone }: AddSlotFormProps) {
       },
       {
         onSuccess: onDone,
-        onError: (error) => showAlert('Could not create slot', error.message),
+        onError: (error) => showAlert(t('slot.couldNotCreate'), error.message),
       },
     );
   };
 
   return (
     <Card>
-      <Text className="mb-4 text-lg font-semibold text-ink">New open slot</Text>
+      <Text className="mb-4 text-lg font-semibold text-ink">{t('slot.newOpenSlot')}</Text>
       <Controller
         control={control}
         name="date"
         render={({ field: { onChange, value }, fieldState }) => (
           <TextField
-            label="Date"
+            label={t('slot.date')}
             value={value}
             onChangeText={onChange}
             error={fieldState.error?.message}
@@ -78,7 +84,7 @@ export function AddSlotForm({ coachId, onDone }: AddSlotFormProps) {
         name="startTime"
         render={({ field: { onChange, value }, fieldState }) => (
           <TextField
-            label="Start time"
+            label={t('slot.startTime')}
             value={value}
             onChangeText={onChange}
             error={fieldState.error?.message}
@@ -92,7 +98,7 @@ export function AddSlotForm({ coachId, onDone }: AddSlotFormProps) {
         name="durationMinutes"
         render={({ field: { onChange, value }, fieldState }) => (
           <TextField
-            label="Duration (minutes)"
+            label={t('slot.duration')}
             value={String(value ?? '')}
             onChangeText={onChange}
             error={fieldState.error?.message}
@@ -106,7 +112,7 @@ export function AddSlotForm({ coachId, onDone }: AddSlotFormProps) {
         name="location"
         render={({ field: { onChange, value }, fieldState }) => (
           <TextField
-            label="Location (optional)"
+            label={t('slot.locationOptional')}
             value={value ?? ''}
             onChangeText={onChange}
             error={fieldState.error?.message}
@@ -119,7 +125,7 @@ export function AddSlotForm({ coachId, onDone }: AddSlotFormProps) {
         name="repeatWeeks"
         render={({ field: { onChange, value }, fieldState }) => (
           <TextField
-            label="Repeat weekly for (weeks)"
+            label={t('slot.repeatWeeks')}
             value={String(value ?? '')}
             onChangeText={onChange}
             error={fieldState.error?.message}
@@ -129,8 +135,8 @@ export function AddSlotForm({ coachId, onDone }: AddSlotFormProps) {
         )}
       />
       <View className="mt-2 gap-2">
-        <Button title="Publish slot" onPress={handleSubmit(onSubmit)} loading={createSlot.isPending} />
-        <Button title="Cancel" variant="secondary" onPress={onDone} />
+        <Button title={t('slot.publish')} onPress={handleSubmit(onSubmit)} loading={createSlot.isPending} />
+        <Button title={t('common.cancel')} variant="secondary" onPress={onDone} />
       </View>
     </Card>
   );

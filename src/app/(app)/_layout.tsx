@@ -1,9 +1,11 @@
 import { Stack } from 'expo-router';
 
 import { useThemeColors } from '@/constants/theme';
+import { useI18n } from '@/lib/i18n';
 
 export default function AppLayout() {
   const colors = useThemeColors();
+  const { t } = useI18n();
   return (
     <Stack
       screenOptions={{
@@ -14,8 +16,8 @@ export default function AppLayout() {
       }}
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="settings" options={{ title: 'Settings' }} />
-      <Stack.Screen name="student/[id]" options={{ title: 'Student' }} />
+      <Stack.Screen name="settings" options={{ title: t('common.settings') }} />
+      <Stack.Screen name="student/[id]" options={{ title: t('studentDetail.student') }} />
     </Stack>
   );
 }

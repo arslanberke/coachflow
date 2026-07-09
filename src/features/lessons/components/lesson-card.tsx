@@ -9,19 +9,17 @@ import {
   useDeleteSlot,
   useRequestLesson,
   useRespondReschedule,
+  useWithdrawRequest,
 } from '@/features/lessons/hooks/use-lessons';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import { confirmAsync, showAlert } from '@/lib/alert';
 import { formatDateTime, formatTime } from '@/lib/dates';
+import { useI18n, type Translate } from '@/lib/i18n';
 import type { Lesson, LessonStatus } from '@/types';
 
-const statusLabels: Record<LessonStatus, string> = {
-  available: 'Available',
-  requested: 'Requested',
-  confirmed: 'Confirmed',
-  completed: 'Completed',
-  cancelled: 'Cancelled',
-};
+function statusLabel(t: Translate, status: LessonStatus): string {
+  return t(`status.${status}`);
+}
 
 const statusStyles: Record<LessonStatus, string> = {
   available: 'bg-primary-light text-primary',
@@ -38,11 +36,13 @@ interface LessonCardProps {
 
 /** One slot on the calendar with the actions the current user may take. */
 export function LessonCard({ lesson, isCoach }: LessonCardProps) {
+  const { t } = useI18n();
   const { data: profile } = useProfile();
   const requestLesson = useRequestLesson();
   const cancelLesson = useCancelLesson();
   const deleteSlot = useDeleteSlot();
   const respondReschedule = useRespondReschedule();
+  const withdrawRequest = useWithdrawRequest();
   const [showReschedule, setShowReschedule] = useState(false);
 
   const hasProposal = lesson.status === 'confirmed' && Boolean(lesson.proposedStartsAt);
@@ -54,33 +54,44 @@ export function LessonCard({ lesson, isCoach }: LessonCardProps) {
   const handleRespond = (accept: boolean) => {
     respondReschedule.mutate(
       { lessonId: lesson.id, accept },
-      { onError: (error) => showAlert('Could not respond', error.message) },
+      { onError: (error) => showAlert(t('lesson.couldNotRespond'), error.message) },
     );
   };
 
   const handleRequest = () => {
     requestLesson.mutate(lesson.id, {
-      onSuccess: () => showAlert('Request sent', 'Your coach will confirm or decline it.'),
-      onError: (error) => showAlert('Could not request', error.message),
+      onSuccess: () => showAlert(t('lesson.requestSent'), t('lesson.requestSentBody')),
+      onError: (error) => showAlert(t('lesson.couldNotRequest'), error.message),
     });
   };
 
   const handleCancel = async () => {
     const ok = await confirmAsync(
-      'Cancel lesson',
-      'The slot will reopen and other students will be notified.',
+      t('lesson.cancelConfirmTitle'),
+      t('lesson.cancelConfirmBody'),
     );
     if (!ok) return;
     cancelLesson.mutate(lesson.id, {
-      onError: (error) => showAlert('Could not cancel', error.message),
+      onError: (error) => showAlert(t('lesson.couldNotCancel'), error.message),
+    });
+  };
+
+  const handleWithdraw = async () => {
+    const ok = await confirmAsync(
+      t('lesson.withdrawConfirmTitle'),
+      t('lesson.withdrawConfirmBody'),
+    );
+    if (!ok) return;
+    withdrawRequest.mutate(lesson.id, {
+      onError: (error) => showAlert(t('lesson.couldNotWithdraw'), error.message),
     });
   };
 
   const handleDelete = async () => {
-    const ok = await confirmAsync('Remove slot', 'Delete this open slot from your calendar?');
+    const ok = await confirmAsync(t('lesson.removeConfirmTitle'), t('lesson.removeConfirmBody'));
     if (!ok) return;
     deleteSlot.mutate(lesson.id, {
-      onError: (error) => showAlert('Could not remove', error.message),
+      onError: (error) => showAlert(t('lesson.couldNotRemove'), error.message),
     });
   };
 
@@ -100,7 +111,7 @@ export function LessonCard({ lesson, isCoach }: LessonCardProps) {
         </View>
         <View className={`rounded-full px-3 py-1 ${statusStyles[lesson.status].split(' ')[0]}`}>
           <Text className={`text-sm font-semibold ${statusStyles[lesson.status].split(' ')[1]}`}>
-            {statusLabels[lesson.status]}
+            {statusLabel(t, lesson.status)}
           </Text>
         </View>
       </View>
@@ -108,24 +119,24 @@ export function LessonCard({ lesson, isCoach }: LessonCardProps) {
       {hasProposal && lesson.proposedStartsAt && (
         <View className="mt-3 rounded-card bg-warning-light p-3">
           <Text className="text-sm font-semibold text-warning">
-            New time proposed: {formatDateTime(lesson.proposedStartsAt)}
+            {t('lesson.newTimeProposed', { time: formatDateTime(lesson.proposedStartsAt) })}
           </Text>
           {proposedByMe ? (
             <Text className="mt-1 text-sm text-ink-secondary">
-              Waiting for the other person to accept or decline.
+              {t('lesson.waitingOther')}
             </Text>
           ) : canAct ? (
             <View className="mt-2 flex-row gap-2">
               <View className="flex-1">
                 <Button
-                  title="Accept"
+                  title={t('lesson.accept')}
                   onPress={() => handleRespond(true)}
                   loading={respondReschedule.isPending}
                 />
               </View>
               <View className="flex-1">
                 <Button
-                  title="Decline"
+                  title={t('lesson.decline')}
                   variant="secondary"
                   onPress={() => handleRespond(false)}
                   loading={respondReschedule.isPending}
@@ -141,18 +152,28 @@ export function LessonCard({ lesson, isCoach }: LessonCardProps) {
       <View className="mt-3 flex-row gap-2">
         {!isCoach && lesson.status === 'available' && (
           <View className="flex-1">
-            <Button title="Request this slot" onPress={handleRequest} loading={requestLesson.isPending} />
+            <Button title={t('lesson.requestSlot')} onPress={handleRequest} loading={requestLesson.isPending} />
           </View>
         )}
         {isCoach && lesson.status === 'available' && (
           <View className="flex-1">
-            <Button title="Remove slot" variant="secondary" onPress={handleDelete} loading={deleteSlot.isPending} />
+            <Button title={t('lesson.removeSlot')} variant="secondary" onPress={handleDelete} loading={deleteSlot.isPending} />
+          </View>
+        )}
+        {!isCoach && lesson.status === 'requested' && Boolean(lesson.studentName) && (
+          <View className="flex-1">
+            <Button
+              title={t('lesson.withdrawRequest')}
+              variant="secondary"
+              onPress={handleWithdraw}
+              loading={withdrawRequest.isPending}
+            />
           </View>
         )}
         {lesson.status === 'confirmed' && !hasProposal && !showReschedule && canAct && (
           <View className="flex-1">
             <Button
-              title="Propose new time"
+              title={t('lesson.proposeNewTime')}
               variant="secondary"
               onPress={() => setShowReschedule(true)}
             />
@@ -160,7 +181,7 @@ export function LessonCard({ lesson, isCoach }: LessonCardProps) {
         )}
         {((lesson.status === 'confirmed' && canAct) || (isCoach && lesson.status === 'requested')) && (
           <View className="flex-1">
-            <Button title="Cancel lesson" variant="danger" onPress={handleCancel} loading={cancelLesson.isPending} />
+            <Button title={t('lesson.cancelLesson')} variant="danger" onPress={handleCancel} loading={cancelLesson.isPending} />
           </View>
         )}
       </View>

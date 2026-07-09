@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Text, View } from 'react-native';
 import { z } from 'zod';
@@ -7,14 +8,17 @@ import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { useProposeReschedule } from '@/features/lessons/hooks/use-lessons';
 import { showAlert } from '@/lib/alert';
+import { useI18n, type Translate } from '@/lib/i18n';
 import type { Lesson } from '@/types';
 
-const rescheduleSchema = z.object({
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use the format YYYY-MM-DD, e.g. 2026-07-15'),
-  startTime: z.string().regex(/^\d{2}:\d{2}$/, 'Use the format HH:MM, e.g. 14:00'),
-});
+function makeRescheduleSchema(t: Translate) {
+  return z.object({
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, t('slot.dateFormat')),
+    startTime: z.string().regex(/^\d{2}:\d{2}$/, t('slot.timeFormat')),
+  });
+}
 
-type RescheduleFormValues = z.infer<typeof rescheduleSchema>;
+type RescheduleFormValues = z.infer<ReturnType<typeof makeRescheduleSchema>>;
 
 function toDateInput(iso: string): string {
   const d = new Date(iso);
@@ -35,8 +39,10 @@ interface RescheduleFormProps {
 
 /** Propose a new time for a confirmed lesson; keeps the original duration. */
 export function RescheduleForm({ lesson, onDone }: RescheduleFormProps) {
+  const { t } = useI18n();
   const propose = useProposeReschedule();
 
+  const rescheduleSchema = useMemo(() => makeRescheduleSchema(t), [t]);
   const { control, handleSubmit } = useForm<RescheduleFormValues>({
     resolver: zodResolver(rescheduleSchema),
     defaultValues: { date: toDateInput(lesson.startsAt), startTime: toTimeInput(lesson.startsAt) },
@@ -45,7 +51,7 @@ export function RescheduleForm({ lesson, onDone }: RescheduleFormProps) {
   const onSubmit = (values: RescheduleFormValues) => {
     const startsAt = new Date(`${values.date}T${values.startTime}:00`);
     if (Number.isNaN(startsAt.getTime())) {
-      showAlert('Invalid date', 'Please check the date and time.');
+      showAlert(t('slot.invalidDate'), t('slot.invalidDateBody'));
       return;
     }
     const durationMs =
@@ -55,23 +61,23 @@ export function RescheduleForm({ lesson, onDone }: RescheduleFormProps) {
       { lessonId: lesson.id, startsAt, endsAt },
       {
         onSuccess: () => {
-          showAlert('Proposal sent', 'The other person will accept or decline the new time.');
+          showAlert(t('reschedule.sent'), t('reschedule.sentBody'));
           onDone();
         },
-        onError: (error) => showAlert('Could not propose', error.message),
+        onError: (error) => showAlert(t('reschedule.couldNotPropose'), error.message),
       },
     );
   };
 
   return (
     <View className="mt-3">
-      <Text className="mb-2 text-base font-semibold text-ink">Propose a new time</Text>
+      <Text className="mb-2 text-base font-semibold text-ink">{t('reschedule.title')}</Text>
       <Controller
         control={control}
         name="date"
         render={({ field: { onChange, value }, fieldState }) => (
           <TextField
-            label="New date"
+            label={t('reschedule.newDate')}
             value={value}
             onChangeText={onChange}
             error={fieldState.error?.message}
@@ -85,7 +91,7 @@ export function RescheduleForm({ lesson, onDone }: RescheduleFormProps) {
         name="startTime"
         render={({ field: { onChange, value }, fieldState }) => (
           <TextField
-            label="New start time"
+            label={t('reschedule.newStartTime')}
             value={value}
             onChangeText={onChange}
             error={fieldState.error?.message}
@@ -96,10 +102,10 @@ export function RescheduleForm({ lesson, onDone }: RescheduleFormProps) {
       />
       <View className="flex-row gap-2">
         <View className="flex-1">
-          <Button title="Send proposal" onPress={handleSubmit(onSubmit)} loading={propose.isPending} />
+          <Button title={t('reschedule.send')} onPress={handleSubmit(onSubmit)} loading={propose.isPending} />
         </View>
         <View className="flex-1">
-          <Button title="Cancel" variant="secondary" onPress={onDone} />
+          <Button title={t('common.cancel')} variant="secondary" onPress={onDone} />
         </View>
       </View>
     </View>

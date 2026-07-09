@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, Text, View } from 'react-native';
 import { z } from 'zod';
@@ -9,22 +9,27 @@ import { Card } from '@/components/ui/card';
 import { TextField } from '@/components/ui/text-field';
 import { useCoachingTypes, useUpdateProfile } from '@/features/profile/hooks/use-profile';
 import { showAlert } from '@/lib/alert';
+import { useI18n, type Translate } from '@/lib/i18n';
 import type { Profile } from '@/types';
 
-const profileSchema = z.object({
-  fullName: z.string().min(2, 'Enter your name'),
-  phone: z.string().optional(),
-});
+function makeProfileSchema(t: Translate) {
+  return z.object({
+    fullName: z.string().min(2, t('profile.nameMin')),
+    phone: z.string().optional(),
+  });
+}
 
-type ProfileFormValues = z.infer<typeof profileSchema>;
+type ProfileFormValues = z.infer<ReturnType<typeof makeProfileSchema>>;
 
 /** Edit the signed-in user's name, phone and (for coaches) discipline. */
 export function EditProfileForm({ profile }: { profile: Profile }) {
+  const { t } = useI18n();
   const isCoach = profile.role === 'coach';
   const { data: coachingTypes } = useCoachingTypes(isCoach);
   const updateProfile = useUpdateProfile();
   const [coachingTypeId, setCoachingTypeId] = useState(profile.coachingTypeId);
 
+  const profileSchema = useMemo(() => makeProfileSchema(t), [t]);
   const { control, handleSubmit } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: { fullName: profile.fullName, phone: profile.phone ?? '' },
@@ -39,25 +44,25 @@ export function EditProfileForm({ profile }: { profile: Profile }) {
         coachingTypeId,
       },
       {
-        onSuccess: () => showAlert('Profile saved', 'Your changes are live.'),
-        onError: (error) => showAlert('Could not save', error.message),
+        onSuccess: () => showAlert(t('profile.saved'), t('profile.savedBody')),
+        onError: (error) => showAlert(t('common.couldNotSave'), error.message),
       },
     );
   };
 
   return (
     <Card>
-      <Text className="mb-4 text-lg font-semibold text-ink">Edit profile</Text>
+      <Text className="mb-4 text-lg font-semibold text-ink">{t('profile.edit')}</Text>
       <Controller
         control={control}
         name="fullName"
         render={({ field: { onChange, value }, fieldState }) => (
           <TextField
-            label="Name"
+            label={t('students.name')}
             value={value}
             onChangeText={onChange}
             error={fieldState.error?.message}
-            placeholder="Your name"
+            placeholder={t('profile.yourName')}
           />
         )}
       />
@@ -66,7 +71,7 @@ export function EditProfileForm({ profile }: { profile: Profile }) {
         name="phone"
         render={({ field: { onChange, value }, fieldState }) => (
           <TextField
-            label="Phone (optional)"
+            label={t('students.phoneOptional')}
             value={value ?? ''}
             onChangeText={onChange}
             error={fieldState.error?.message}
@@ -78,7 +83,7 @@ export function EditProfileForm({ profile }: { profile: Profile }) {
 
       {isCoach && (
         <View className="mb-4">
-          <Text className="mb-2 text-sm font-medium text-ink-secondary">What do you coach?</Text>
+          <Text className="mb-2 text-sm font-medium text-ink-secondary">{t('profile.whatCoach')}</Text>
           <View className="flex-row flex-wrap gap-2">
             {(coachingTypes ?? []).map((type) => {
               const selected = type.id === coachingTypeId;
@@ -100,7 +105,7 @@ export function EditProfileForm({ profile }: { profile: Profile }) {
         </View>
       )}
 
-      <Button title="Save profile" onPress={handleSubmit(onSubmit)} loading={updateProfile.isPending} />
+      <Button title={t('profile.save')} onPress={handleSubmit(onSubmit)} loading={updateProfile.isPending} />
     </Card>
   );
 }

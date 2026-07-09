@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, Text, View } from 'react-native';
 import { z } from 'zod';
@@ -20,18 +20,21 @@ import {
 } from '@/features/students/hooks/use-students';
 import { confirmAsync, showAlert } from '@/lib/alert';
 import { formatDateTime } from '@/lib/dates';
+import { useI18n, type Translate } from '@/lib/i18n';
 
-const studentSchema = z.object({
-  displayName: z.string().min(2, 'Enter the student’s name'),
-  inviteEmail: z
-    .string()
-    .email('Enter a valid email address')
-    .optional()
-    .or(z.literal('')),
-  phone: z.string().optional(),
-});
+function makeStudentSchema(t: Translate) {
+  return z.object({
+    displayName: z.string().min(2, t('students.nameMin')),
+    inviteEmail: z
+      .string()
+      .email(t('auth.emailInvalid'))
+      .optional()
+      .or(z.literal('')),
+    phone: z.string().optional(),
+  });
+}
 
-type StudentFormValues = z.infer<typeof studentSchema>;
+type StudentFormValues = z.infer<ReturnType<typeof makeStudentSchema>>;
 
 /**
  * Coach: manage the roster (add by email so students link automatically).
@@ -39,6 +42,7 @@ type StudentFormValues = z.infer<typeof studentSchema>;
  */
 export default function StudentsScreen() {
   const router = useRouter();
+  const { t } = useI18n();
   const { data: profile } = useProfile();
   const isCoach = profile?.role === 'coach';
 
@@ -48,6 +52,7 @@ export default function StudentsScreen() {
   const addStudent = useAddStudent();
   const removeStudent = useRemoveStudent();
 
+  const studentSchema = useMemo(() => makeStudentSchema(t), [t]);
   const { control, handleSubmit, reset } = useForm<StudentFormValues>({
     resolver: zodResolver(studentSchema),
     defaultValues: { displayName: '', inviteEmail: '', phone: '' },
@@ -67,16 +72,19 @@ export default function StudentsScreen() {
           reset();
           setShowForm(false);
         },
-        onError: (error) => showAlert('Could not add student', error.message),
+        onError: (error) => showAlert(t('students.couldNotAdd'), error.message),
       },
     );
   };
 
   const handleRemove = async (studentId: string, name: string) => {
-    const ok = await confirmAsync('Remove student', `Remove ${name} from your list?`);
+    const ok = await confirmAsync(
+      t('students.removeConfirmTitle'),
+      t('students.removeConfirmBody', { name }),
+    );
     if (!ok) return;
     removeStudent.mutate(studentId, {
-      onError: (error) => showAlert('Could not remove', error.message),
+      onError: (error) => showAlert(t('students.couldNotRemove'), error.message),
     });
   };
 
@@ -84,7 +92,7 @@ export default function StudentsScreen() {
     return (
       <Screen>
         <View className="pt-4">
-          <Text className="mb-4 text-3xl font-bold text-ink">My coaches</Text>
+          <Text className="mb-4 text-3xl font-bold text-ink">{t('students.myCoaches')}</Text>
           {(coaches ?? []).map((coach) => (
             <Card key={coach.coachId} className="mb-2">
               <Text className="text-lg font-semibold text-ink">{coach.coachName}</Text>
@@ -93,7 +101,7 @@ export default function StudentsScreen() {
           {(coaches ?? []).length === 0 && (
             <Card>
               <Text className="text-base leading-6 text-ink-secondary">
-                No coach yet. Ask your coach to add you with the email you signed up with.
+                {t('students.noCoach')}
               </Text>
             </Card>
           )}
@@ -107,18 +115,20 @@ export default function StudentsScreen() {
   return (
     <Screen>
       <View className="pt-4">
-        <Text className="mb-4 text-3xl font-bold text-ink">Students</Text>
+        <Text className="mb-4 text-3xl font-bold text-ink">{t('tabs.students')}</Text>
 
         <View className="mb-4">
           {showForm ? (
             <Card>
-              <Text className="mb-4 text-lg font-semibold text-ink">New student</Text>
+              <Text className="mb-4 text-lg font-semibold text-ink">
+                {t('students.newStudent')}
+              </Text>
               <Controller
                 control={control}
                 name="displayName"
                 render={({ field: { onChange, value }, fieldState }) => (
                   <TextField
-                    label="Name"
+                    label={t('students.name')}
                     value={value}
                     onChangeText={onChange}
                     error={fieldState.error?.message}
@@ -131,7 +141,7 @@ export default function StudentsScreen() {
                 name="inviteEmail"
                 render={({ field: { onChange, value }, fieldState }) => (
                   <TextField
-                    label="Email (links their app account)"
+                    label={t('students.emailLinks')}
                     value={value ?? ''}
                     onChangeText={onChange}
                     error={fieldState.error?.message}
@@ -146,7 +156,7 @@ export default function StudentsScreen() {
                 name="phone"
                 render={({ field: { onChange, value }, fieldState }) => (
                   <TextField
-                    label="Phone (optional)"
+                    label={t('students.phoneOptional')}
                     value={value ?? ''}
                     onChangeText={onChange}
                     error={fieldState.error?.message}
@@ -157,15 +167,15 @@ export default function StudentsScreen() {
               />
               <View className="mt-2 gap-2">
                 <Button
-                  title="Add student"
+                  title={t('students.addStudent')}
                   onPress={handleSubmit(onSubmit)}
                   loading={addStudent.isPending}
                 />
-                <Button title="Cancel" variant="secondary" onPress={() => setShowForm(false)} />
+                <Button title={t('common.cancel')} variant="secondary" onPress={() => setShowForm(false)} />
               </View>
             </Card>
           ) : (
-            <Button title="Add student" onPress={() => setShowForm(true)} />
+            <Button title={t('students.addStudent')} onPress={() => setShowForm(true)} />
           )}
         </View>
 
@@ -177,17 +187,17 @@ export default function StudentsScreen() {
                   <Text className="text-lg font-semibold text-ink">{student.displayName}</Text>
                   <Text className="text-sm text-ink-secondary">
                     {student.profileId
-                      ? 'Linked to app account'
+                      ? t('students.linked')
                       : student.inviteEmail
-                        ? `Invited: ${student.inviteEmail}`
-                        : 'Not using the app yet'}
+                        ? t('students.invited', { email: student.inviteEmail })
+                        : t('students.notUsingApp')}
                   </Text>
                   <Text className="mt-1 text-xs text-primary">
-                    Tap for packages &amp; history
+                    {t('students.tapForPackages')}
                   </Text>
                 </View>
                 <Button
-                  title="Remove"
+                  title={t('common.remove')}
                   variant="secondary"
                   onPress={() => handleRemove(student.id, student.displayName)}
                 />
@@ -199,8 +209,7 @@ export default function StudentsScreen() {
         {(students ?? []).length === 0 && !showForm && (
           <Card>
             <Text className="text-base leading-6 text-ink-secondary">
-              No students yet. Add your first student — if you enter the email they use in the
-              app, their account links automatically.
+              {t('students.noStudents')}
             </Text>
           </Card>
         )}
@@ -211,17 +220,21 @@ export default function StudentsScreen() {
 
 /** Student view: remaining lesson credits and past lessons across coaches. */
 function StudentPackagesAndHistory({ enabled }: { enabled: boolean }) {
+  const { t } = useI18n();
   const { data: packages } = useMyPackages(enabled);
   const { data: history } = useMyHistory(enabled);
 
   return (
     <View className="mt-6">
-      <Text className="mb-2 text-lg font-semibold text-ink">My packages</Text>
+      <Text className="mb-2 text-lg font-semibold text-ink">{t('students.myPackages')}</Text>
       {(packages ?? []).map((pkg) => (
         <Card key={pkg.id} className="mb-2">
           <View className="flex-row items-center justify-between">
             <Text className="text-base font-semibold text-ink">
-              {pkg.totalLessons - pkg.usedLessons} of {pkg.totalLessons} lessons left
+              {t('students.lessonsLeft', {
+                left: pkg.totalLessons - pkg.usedLessons,
+                total: pkg.totalLessons,
+              })}
             </Text>
             <View
               className={`rounded-full px-3 py-1 ${pkg.isPaid ? 'bg-success-light' : 'bg-warning-light'}`}
@@ -229,7 +242,7 @@ function StudentPackagesAndHistory({ enabled }: { enabled: boolean }) {
               <Text
                 className={`text-sm font-semibold ${pkg.isPaid ? 'text-success' : 'text-warning'}`}
               >
-                {pkg.isPaid ? 'Paid' : 'Payment pending'}
+                {pkg.isPaid ? t('students.paid') : t('students.paymentPending')}
               </Text>
             </View>
           </View>
@@ -238,12 +251,12 @@ function StudentPackagesAndHistory({ enabled }: { enabled: boolean }) {
       {(packages ?? []).length === 0 && (
         <Card className="mb-2">
           <Text className="text-base leading-6 text-ink-secondary">
-            No packages yet. Your coach can add one for you.
+            {t('students.noPackages')}
           </Text>
         </Card>
       )}
 
-      <Text className="mb-2 mt-4 text-lg font-semibold text-ink">Past lessons</Text>
+      <Text className="mb-2 mt-4 text-lg font-semibold text-ink">{t('students.pastLessons')}</Text>
       {(history ?? []).map((lesson) => (
         <Card key={lesson.id} className="mb-2">
           <Text className="text-base font-semibold text-ink">
@@ -252,14 +265,14 @@ function StudentPackagesAndHistory({ enabled }: { enabled: boolean }) {
           {lesson.location && <Text className="text-sm text-ink-secondary">{lesson.location}</Text>}
           {lesson.notes && (
             <Text className="mt-1 text-sm leading-5 text-ink-secondary">
-              Coach’s note: {lesson.notes}
+              {t('students.coachNote', { note: lesson.notes })}
             </Text>
           )}
         </Card>
       ))}
       {(history ?? []).length === 0 && (
         <Card>
-          <Text className="text-base leading-6 text-ink-secondary">No completed lessons yet.</Text>
+          <Text className="text-base leading-6 text-ink-secondary">{t('students.noCompleted')}</Text>
         </Card>
       )}
     </View>

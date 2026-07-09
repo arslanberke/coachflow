@@ -4,9 +4,14 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
+import { MyRequestCard } from '@/features/lessons/components/my-request-card';
 import { PendingRequestCard } from '@/features/lessons/components/pending-request-card';
 import { WeekSummaryCard } from '@/features/lessons/components/week-summary-card';
-import { useLessons, usePendingRequests } from '@/features/lessons/hooks/use-lessons';
+import {
+  useLessons,
+  useMyPendingRequests,
+  usePendingRequests,
+} from '@/features/lessons/hooks/use-lessons';
 import {
   useMarkNotificationRead,
   useNotifications,
@@ -15,6 +20,7 @@ import { CoachStatsCard } from '@/features/packages/components/coach-stats-card'
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import { useMyCoaches } from '@/features/students/hooks/use-students';
 import { addDays, formatDateTime } from '@/lib/dates';
+import { useI18n } from '@/lib/i18n';
 
 /**
  * Dashboard.
@@ -22,6 +28,7 @@ import { addDays, formatDateTime } from '@/lib/dates';
  * Student: upcoming confirmed lessons + notification feed (slot openings etc).
  */
 export default function DashboardScreen() {
+  const { t } = useI18n();
   const { data: profile } = useProfile();
   const isCoach = profile?.role === 'coach';
 
@@ -32,6 +39,7 @@ export default function DashboardScreen() {
     return { from: now, to: addDays(now, 7) };
   }, []);
   const { data: requests } = usePendingRequests(profile?.id, isCoach);
+  const { data: myRequests } = useMyPendingRequests(Boolean(profile) && !isCoach);
   const { data: coaches } = useMyCoaches(Boolean(profile) && !isCoach);
   const lessonsCoachId = isCoach ? profile?.id : coaches?.[0]?.coachId;
   const { data: lessons } = useLessons(lessonsCoachId, window.from, window.to);
@@ -45,16 +53,16 @@ export default function DashboardScreen() {
     <Screen>
       <View className="pt-4">
         <View className="mb-6 flex-row items-center justify-between">
-          <Text className="text-3xl font-bold text-ink">Dashboard</Text>
+          <Text className="text-3xl font-bold text-ink">{t('tabs.dashboard')}</Text>
           <Link href="/settings" className="text-base font-semibold text-primary">
-            Settings
+            {t('common.settings')}
           </Link>
         </View>
 
         <Card className="mb-4">
-          <Text className="mb-1 text-sm text-ink-secondary">Welcome back</Text>
+          <Text className="mb-1 text-sm text-ink-secondary">{t('dashboard.welcomeBack')}</Text>
           <Text className="text-lg font-semibold text-ink">
-            {profile?.fullName || '...'} ({isCoach ? 'Coach' : 'Student'})
+            {profile?.fullName || '...'} ({isCoach ? t('auth.roleCoach') : t('auth.roleStudent')})
           </Text>
         </Card>
 
@@ -64,16 +72,31 @@ export default function DashboardScreen() {
 
         {isCoach && (requests ?? []).length > 0 && (
           <View className="mb-4">
-            <Text className="mb-2 text-lg font-semibold text-ink">Pending requests</Text>
+            <Text className="mb-2 text-lg font-semibold text-ink">
+              {t('dashboard.pendingRequests')}
+            </Text>
             {(requests ?? []).map((lesson) => (
               <PendingRequestCard key={lesson.id} lesson={lesson} />
             ))}
           </View>
         )}
 
+        {!isCoach && (myRequests ?? []).length > 0 && (
+          <View className="mb-4">
+            <Text className="mb-2 text-lg font-semibold text-ink">
+              {t('dashboard.myPendingRequests')}
+            </Text>
+            {(myRequests ?? []).map((lesson) => (
+              <MyRequestCard key={lesson.id} lesson={lesson} />
+            ))}
+          </View>
+        )}
+
         {unread.length > 0 && (
           <View className="mb-4">
-            <Text className="mb-2 text-lg font-semibold text-ink">Notifications</Text>
+            <Text className="mb-2 text-lg font-semibold text-ink">
+              {t('dashboard.notifications')}
+            </Text>
             {unread.map((notification) => (
               <Pressable
                 key={notification.id}
@@ -84,14 +107,16 @@ export default function DashboardScreen() {
                   <Text className="text-sm leading-5 text-ink-secondary">
                     {notification.body}
                   </Text>
-                  <Text className="mt-1 text-xs text-ink-tertiary">Tap to mark as read</Text>
+                  <Text className="mt-1 text-xs text-ink-tertiary">
+                    {t('dashboard.tapToMarkRead')}
+                  </Text>
                 </Card>
               </Pressable>
             ))}
           </View>
         )}
 
-        <Text className="mb-2 text-lg font-semibold text-ink">Next 7 days</Text>
+        <Text className="mb-2 text-lg font-semibold text-ink">{t('dashboard.next7Days')}</Text>
         {upcoming.map((lesson) => (
           <Card key={lesson.id} className="mb-2">
             <Text className="text-base font-semibold text-ink">
@@ -108,7 +133,7 @@ export default function DashboardScreen() {
         {upcoming.length === 0 && (
           <Card>
             <Text className="text-base leading-6 text-ink-secondary">
-              No confirmed lessons in the next 7 days.
+              {t('dashboard.noUpcoming')}
             </Text>
           </Card>
         )}
