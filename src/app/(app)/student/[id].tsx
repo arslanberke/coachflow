@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
+import { ProgressLog } from '@/features/lessons/components/progress-log';
 import { useStudentHistory, useUpdateLessonNotes } from '@/features/lessons/hooks/use-lessons';
 import { useCreatePackage, useSetPackagePaid, useStudentPackages } from '@/features/packages/hooks/use-packages';
 import { useProfile } from '@/features/profile/hooks/use-profile';
@@ -172,9 +173,15 @@ export default function StudentDetailScreen() {
         </View>
 
         <LessonHistory studentId={id} />
+        <StudentProgress studentId={id} />
       </View>
     </Screen>
   );
+}
+
+function StudentProgress({ studentId }: { studentId: string | undefined }) {
+  const { data: history } = useStudentHistory(studentId);
+  return <ProgressLog lessons={history ?? []} />;
 }
 
 function LessonHistory({ studentId }: { studentId: string | undefined }) {

@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
+import { ProgressLog } from '@/features/lessons/components/progress-log';
 import { useMyHistory } from '@/features/lessons/hooks/use-lessons';
 import { useMyPackages } from '@/features/packages/hooks/use-packages';
 import { useProfile } from '@/features/profile/hooks/use-profile';
@@ -343,6 +344,8 @@ function StudentPackagesAndHistory({ enabled }: { enabled: boolean }) {
           <Text className="text-base leading-6 text-ink-secondary">{t('students.noCompleted')}</Text>
         </Card>
       )}
+
+      <ProgressLog lessons={history ?? []} />
     </View>
   );
 }
