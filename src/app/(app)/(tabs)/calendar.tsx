@@ -9,6 +9,7 @@ import { AddSlotForm } from '@/features/lessons/components/add-slot-form';
 import { DayDetail } from '@/features/lessons/components/day-detail';
 import { LessonCard } from '@/features/lessons/components/lesson-card';
 import { MonthView } from '@/features/lessons/components/month-view';
+import { WeekStrip } from '@/features/lessons/components/week-strip';
 import { useLessons, useSwapLessons } from '@/features/lessons/hooks/use-lessons';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import { useMyCoaches } from '@/features/students/hooks/use-students';
@@ -225,6 +226,31 @@ export default function CalendarScreen() {
                 workStartHour={profile?.workStartHour ?? 8}
                 workEndHour={profile?.workEndHour ?? 22}
               />
+            )}
+          </>
+        )}
+
+        {!isMonth && coachId && (
+          <>
+            <WeekStrip
+              weekStart={weekStart}
+              lessons={lessons ?? []}
+              selectedDay={selectedDay}
+              onSelectDay={(day) =>
+                setSelectedDay(selectedDay && isSameDay(day, selectedDay) ? null : day)
+              }
+            />
+            {selectedDay && (
+              <View className="mb-4">
+                <DayDetail
+                  day={selectedDay}
+                  lessons={lessons ?? []}
+                  isCoach={isCoach ?? false}
+                  coachId={coachId}
+                  workStartHour={profile?.workStartHour ?? 8}
+                  workEndHour={profile?.workEndHour ?? 22}
+                />
+              </View>
             )}
           </>
         )}
