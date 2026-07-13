@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 
 import { supabase } from '@/services/supabase';
 import { useAuthStore } from '@/store/auth-store';
@@ -35,7 +36,7 @@ export function useRealtimeUpdates() {
           void queryClient.invalidateQueries({ queryKey: ['notifications'] });
           if (payload.eventType === 'INSERT') {
             const row = payload.new as unknown as NotificationRow;
-            if (row?.title) {
+            if (row?.title && Platform.OS !== 'web') {
               void Notifications.scheduleNotificationAsync({
                 content: {
                   title: row.title,
