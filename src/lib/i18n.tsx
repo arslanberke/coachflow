@@ -83,6 +83,7 @@ const en = {
   'dashboard.notifications': 'Notifications',
   'dashboard.tapToMarkRead': 'Tap to mark as read',
   'dashboard.next7Days': 'Next 7 days',
+  'dashboard.thisMonthCalendar': 'Monthly calendar',
   'dashboard.noUpcoming': 'No confirmed lessons in the next 7 days.',
 
   // Calendar
@@ -201,6 +202,24 @@ const en = {
   // Progress log
   'progress.title': 'Progress log',
   'progress.empty': 'No lesson notes yet — notes written after lessons will show up here as a progress diary.',
+
+  // Student progress stats
+  'studentProgress.title': 'My progress',
+  'studentProgress.lessonsDone': 'Lessons completed',
+  'studentProgress.weekStreak': 'Week streak',
+  'studentProgress.lessonsLeft': 'Lessons left',
+  'studentProgress.streakPraise': "{count} weeks in a row — keep it up! 🔥",
+
+  // Onboarding
+  'onboarding.skip': 'Skip',
+  'onboarding.next': 'Next',
+  'onboarding.getStarted': 'Get started',
+  'onboarding.slide1Title': 'Lessons in one place',
+  'onboarding.slide1Body': 'See open slots on the calendar, request a lesson in one tap, and reschedule without back-and-forth messages.',
+  'onboarding.slide2Title': 'Never miss a spot',
+  'onboarding.slide2Body': 'Get notified the moment your coach opens an hour you care about, and follow every booking update live.',
+  'onboarding.slide3Title': 'Watch yourself improve',
+  'onboarding.slide3Body': 'Lesson notes from your coach build a progress diary, and your streak keeps you motivated.',
 
   // Students / roster
   'students.myCoaches': 'My coaches',
@@ -348,6 +367,7 @@ const tr: Record<TranslationKey, string> = {
   'dashboard.notifications': 'Bildirimler',
   'dashboard.tapToMarkRead': 'Okundu saymak için dokun',
   'dashboard.next7Days': 'Önümüzdeki 7 gün',
+  'dashboard.thisMonthCalendar': 'Aylık takvim',
   'dashboard.noUpcoming': 'Önümüzdeki 7 günde onaylanmış ders yok.',
 
   'calendar.prev': '← Önceki',
@@ -458,6 +478,22 @@ const tr: Record<TranslationKey, string> = {
 
   'progress.title': 'Gelişim günlüğü',
   'progress.empty': 'Henüz ders notu yok — ders sonrası yazılan notlar burada gelişim günlüğü olarak görünecek.',
+
+  'studentProgress.title': 'Gelişimim',
+  'studentProgress.lessonsDone': 'Tamamlanan ders',
+  'studentProgress.weekStreak': 'Haftalık seri',
+  'studentProgress.lessonsLeft': 'Kalan ders',
+  'studentProgress.streakPraise': '{count} haftadır aksatmadın — böyle devam! 🔥',
+
+  'onboarding.skip': 'Geç',
+  'onboarding.next': 'İleri',
+  'onboarding.getStarted': 'Başla',
+  'onboarding.slide1Title': 'Dersler tek yerde',
+  'onboarding.slide1Body': 'Takvimde boş saatleri gör, tek dokunuşla ders iste, mesaj trafiği olmadan dersini taşı.',
+  'onboarding.slide2Title': 'Boş saati kaçırma',
+  'onboarding.slide2Body': 'Koçun istediğin saati açtığı anda bildirim al, tüm ders gelişmelerini anlık takip et.',
+  'onboarding.slide3Title': 'Gelişimini izle',
+  'onboarding.slide3Body': 'Koçunun ders notları gelişim günlüğüne dönüşür, haftalık serin seni motive eder.',
 
   'students.myCoaches': 'Koçlarım',
   'students.noCoach': 'Henüz koçun yok. Koçundan, kayıt olduğun e-postayla seni eklemesini iste.',

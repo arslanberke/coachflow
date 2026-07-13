@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { Link, useRouter } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Text, View } from 'react-native';
 
@@ -10,13 +10,21 @@ import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { showAlert } from '@/lib/alert';
 import { useI18n } from '@/lib/i18n';
+import { hasSeenOnboarding } from '@/features/auth/onboarding';
 import { makeLoginSchema, type LoginFormValues } from '@/features/auth/schemas';
 import { signIn } from '@/services/auth';
 
 export default function LoginScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { t } = useI18n();
+  const router = useRouter();
   const loginSchema = useMemo(() => makeLoginSchema(t), [t]);
+
+  useEffect(() => {
+    void hasSeenOnboarding().then((seen) => {
+      if (!seen) router.replace('/onboarding');
+    });
+  }, [router]);
 
   const { control, handleSubmit } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),

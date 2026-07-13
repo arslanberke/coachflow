@@ -1,17 +1,36 @@
 import { Ionicons } from '@expo/vector-icons';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Pressable, Text, View } from 'react-native';
 
 import { useThemeColors } from '@/constants/theme';
 import { useI18n } from '@/lib/i18n';
 
-/** Full-card loading spinner with optional label. */
+/** Skeleton placeholder: pulsing grey bars shaped like a typical card. */
 export function LoadingCard({ label }: { label?: string }) {
-  const colors = useThemeColors();
   const { t } = useI18n();
+  const [pulse] = useState(() => new Animated.Value(0.4));
+
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 700, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0.4, duration: 700, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulse]);
+
   return (
-    <View className="items-center rounded-card bg-surface p-8 shadow-sm">
-      <ActivityIndicator size="large" color={colors.primary} />
-      <Text className="mt-3 text-sm text-ink-secondary">{label ?? t('common.loading')}</Text>
+    <View
+      className="rounded-card bg-surface p-5 shadow-sm"
+      accessibilityLabel={label ?? t('common.loading')}
+    >
+      <Animated.View style={{ opacity: pulse }}>
+        <View className="mb-3 h-4 w-1/3 rounded-full bg-ink-tertiary/30" />
+        <View className="mb-2 h-3 w-3/4 rounded-full bg-ink-tertiary/20" />
+        <View className="h-3 w-1/2 rounded-full bg-ink-tertiary/20" />
+      </Animated.View>
     </View>
   );
 }
