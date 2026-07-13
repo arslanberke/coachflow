@@ -68,3 +68,21 @@ export function formatDateTime(iso: string): string {
     minute: '2-digit',
   });
 }
+
+/** "13 Jul 14:00" / "13 Tem 14:00" — day, short month, time. */
+export function formatDayTime(iso: string): string {
+  return new Date(iso).toLocaleString(locale(), {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+/** "13 Jul" / "13 Tem" — day and short month. */
+export function formatDateShort(iso: string): string {
+  return new Date(iso).toLocaleDateString(locale(), {
+    day: 'numeric',
+    month: 'short',
+  });
+}
