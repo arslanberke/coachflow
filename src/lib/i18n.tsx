@@ -5,20 +5,15 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 /**
  * Lightweight internationalisation.
- * The app ships English and Turkish; the first launch follows the device
- * language and the user can switch manually in Settings (persisted).
+ * The app ships English and Turkish; it defaults to Turkish (the primary
+ * audience) and the user can switch manually in Settings (persisted).
  */
 
 export type Language = 'en' | 'tr';
 
-/** Best guess of the device language ('tr' devices get Turkish). */
-function deviceLanguage(): Language {
-  try {
-    const locale = Intl.DateTimeFormat().resolvedOptions().locale ?? '';
-    return locale.toLowerCase().startsWith('tr') ? 'tr' : 'en';
-  } catch {
-    return 'en';
-  }
+/** Default language for a fresh install — Turkish for the primary audience. */
+function defaultLanguage(): Language {
+  return 'tr';
 }
 
 interface LanguageState {
@@ -29,7 +24,7 @@ interface LanguageState {
 export const useLanguageStore = create<LanguageState>()(
   persist(
     (set) => ({
-      language: deviceLanguage(),
+      language: defaultLanguage(),
       setLanguage: (language) => set({ language }),
     }),
     {

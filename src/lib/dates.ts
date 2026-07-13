@@ -47,6 +47,10 @@ export function formatWeekdayNarrow(date: Date): string {
   return date.toLocaleDateString(locale(), { weekday: 'narrow' });
 }
 
+export function formatWeekdayShort(date: Date): string {
+  return date.toLocaleDateString(locale(), { weekday: 'short' });
+}
+
 export function formatTime(iso: string): string {
   return new Date(iso).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 }
