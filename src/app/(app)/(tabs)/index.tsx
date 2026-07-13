@@ -27,6 +27,32 @@ import { useProfile } from '@/features/profile/hooks/use-profile';
 import { useMyCoaches } from '@/features/students/hooks/use-students';
 import { addDays, formatDateTime } from '@/lib/dates';
 import { useI18n } from '@/lib/i18n';
+import type { AppNotification } from '@/types';
+
+type NotificationGroup = 'today' | 'thisWeek' | 'older';
+
+/** Buckets notifications by age; empty groups are omitted. */
+function groupNotifications(
+  notifications: AppNotification[],
+): [NotificationGroup, AppNotification[]][] {
+  const dayStart = new Date();
+  dayStart.setHours(0, 0, 0, 0);
+  const weekStart = addDays(dayStart, -6);
+  const groups: Record<NotificationGroup, AppNotification[]> = {
+    today: [],
+    thisWeek: [],
+    older: [],
+  };
+  for (const n of notifications) {
+    const created = new Date(n.createdAt);
+    if (created >= dayStart) groups.today.push(n);
+    else if (created >= weekStart) groups.thisWeek.push(n);
+    else groups.older.push(n);
+  }
+  return (Object.entries(groups) as [NotificationGroup, AppNotification[]][]).filter(
+    ([, items]) => items.length > 0,
+  );
+}
 
 /**
  * Dashboard.
@@ -136,21 +162,28 @@ export default function DashboardScreen() {
             <Text className="mb-2 text-lg font-semibold text-ink">
               {t('dashboard.notifications')}
             </Text>
-            {unread.map((notification) => (
-              <Pressable
-                key={notification.id}
-                onPress={() => markRead.mutate(notification.id)}
-              >
-                <Card className="mb-2">
-                  <Text className="text-base font-semibold text-ink">{notification.title}</Text>
-                  <Text className="text-sm leading-5 text-ink-secondary">
-                    {notification.body}
-                  </Text>
-                  <Text className="mt-1 text-xs text-ink-tertiary">
-                    {t('dashboard.tapToMarkRead')}
-                  </Text>
-                </Card>
-              </Pressable>
+            {groupNotifications(unread).map(([group, items]) => (
+              <View key={group} className="mb-2">
+                <Text className="mb-1 text-xs font-semibold uppercase text-ink-tertiary">
+                  {t(`dashboard.group.${group}`)}
+                </Text>
+                {items.map((notification) => (
+                  <Pressable
+                    key={notification.id}
+                    onPress={() => markRead.mutate(notification.id)}
+                  >
+                    <Card className="mb-2">
+                      <Text className="text-base font-semibold text-ink">{notification.title}</Text>
+                      <Text className="text-sm leading-5 text-ink-secondary">
+                        {notification.body}
+                      </Text>
+                      <Text className="mt-1 text-xs text-ink-tertiary">
+                        {t('dashboard.tapToMarkRead')}
+                      </Text>
+                    </Card>
+                  </Pressable>
+                ))}
+              </View>
             ))}
           </View>
         )}

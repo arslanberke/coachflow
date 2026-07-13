@@ -52,10 +52,20 @@ export function MonthView({ monthStart, lessons, selectedDay, onSelectDay }: Mon
             const dayLessons = lessons.filter(
               (l) => l.status !== 'cancelled' && isSameDay(new Date(l.startsAt), day),
             );
-            const hasBooked = dayLessons.some(
+            const bookedCount = dayLessons.filter(
               (l) => l.status === 'confirmed' || l.status === 'requested' || l.status === 'completed',
-            );
+            ).length;
+            const hasBooked = bookedCount > 0;
             const hasOpen = dayLessons.some((l) => l.status === 'available');
+            // Busier days get a deeper tint so a full week stands out at a glance.
+            const density =
+              !inMonth || bookedCount === 0
+                ? ''
+                : bookedCount >= 3
+                  ? 'bg-primary/30'
+                  : bookedCount === 2
+                    ? 'bg-primary/20'
+                    : 'bg-primary/10';
             const isSelected = selectedDay ? isSameDay(day, selectedDay) : false;
             const isToday = isSameDay(day, today);
             return (
@@ -63,7 +73,7 @@ export function MonthView({ monthStart, lessons, selectedDay, onSelectDay }: Mon
                 key={day.toISOString()}
                 onPress={() => inMonth && onSelectDay(day)}
                 className={`m-0.5 h-12 flex-1 items-center justify-center rounded-button ${
-                  isSelected ? 'bg-primary shadow-md' : isToday ? 'bg-primary-light' : ''
+                  isSelected ? 'bg-primary shadow-md' : isToday ? 'bg-primary-light' : density
                 }`}
               >
                 <Text

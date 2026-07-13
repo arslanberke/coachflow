@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   addStudent,
+  claimInvite,
   fetchMyCoaches,
   fetchStudents,
   removeStudent,
@@ -31,6 +32,17 @@ export function useAddStudent() {
   return useMutation({
     mutationFn: addStudent,
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['students'] }),
+  });
+}
+
+export function useClaimInvite() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: claimInvite,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['my-coaches'] });
+      void queryClient.invalidateQueries({ queryKey: ['lessons'] });
+    },
   });
 }
 

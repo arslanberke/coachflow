@@ -9,14 +9,16 @@ import { AddSlotForm } from '@/features/lessons/components/add-slot-form';
 import { DayDetail } from '@/features/lessons/components/day-detail';
 import { LessonCard } from '@/features/lessons/components/lesson-card';
 import { MonthView } from '@/features/lessons/components/month-view';
-import { useLessons } from '@/features/lessons/hooks/use-lessons';
+import { useLessons, useSwapLessons } from '@/features/lessons/hooks/use-lessons';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import { useMyCoaches } from '@/features/students/hooks/use-students';
+import { confirmAsync, showAlert } from '@/lib/alert';
 import {
   addDays,
   addMonths,
   formatDay,
   formatMonthYear,
+  formatTime,
   isSameDay,
   startOfMonth,
   startOfWeek,
@@ -40,6 +42,9 @@ export default function CalendarScreen() {
   const [selectedDay, setSelectedDay] = useState<Date | null>(() => new Date());
   const [showAddSlot, setShowAddSlot] = useState(false);
   const [selectedCoachId, setSelectedCoachId] = useState<string | null>(null);
+  const [swapMode, setSwapMode] = useState(false);
+  const [swapPicks, setSwapPicks] = useState<string[]>([]);
+  const swapLessons = useSwapLessons();
 
   const { data: coaches } = useMyCoaches(Boolean(profile) && !isCoach);
   const coachId = isCoach ? profile?.id : (selectedCoachId ?? coaches?.[0]?.coachId);
@@ -54,6 +59,38 @@ export default function CalendarScreen() {
     [isMonth, monthStart, weekStart],
   );
   const { data: lessons, isLoading } = useLessons(coachId, rangeStart, rangeEnd);
+
+  const toggleSwapPick = async (lessonId: string) => {
+    if (swapPicks.includes(lessonId)) {
+      setSwapPicks(swapPicks.filter((id) => id !== lessonId));
+      return;
+    }
+    const picks = [...swapPicks, lessonId];
+    if (picks.length < 2) {
+      setSwapPicks(picks);
+      return;
+    }
+    const [a, b] = picks;
+    const ok = await confirmAsync(t('swap.confirmTitle'), t('swap.confirmBody'));
+    if (!ok) {
+      setSwapPicks(picks);
+      return;
+    }
+    swapLessons.mutate(
+      { lessonA: a, lessonB: b },
+      {
+        onSuccess: () => {
+          setSwapPicks([]);
+          setSwapMode(false);
+          showAlert(t('swap.doneTitle'), t('swap.doneBody'));
+        },
+        onError: (error) => {
+          setSwapPicks([]);
+          showAlert(t('swap.couldNotSwap'), error.message);
+        },
+      },
+    );
+  };
 
   const days = useMemo(
     () => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)),
@@ -139,11 +176,26 @@ export default function CalendarScreen() {
         </View>
 
         {isCoach && (
-          <View className="mb-4">
+          <View className="mb-4 gap-2">
             {showAddSlot ? (
               <AddSlotForm coachId={profile.id} onDone={() => setShowAddSlot(false)} />
             ) : (
               <Button title={t('calendar.addOpenSlot')} onPress={() => setShowAddSlot(true)} />
+            )}
+            {!isMonth && (
+              <Button
+                title={swapMode ? t('swap.exitSwap') : t('swap.enterSwap')}
+                variant="secondary"
+                onPress={() => {
+                  setSwapMode(!swapMode);
+                  setSwapPicks([]);
+                }}
+              />
+            )}
+            {swapMode && !isMonth && (
+              <Card>
+                <Text className="text-sm leading-5 text-ink-secondary">{t('swap.hint')}</Text>
+              </Card>
             )}
           </View>
         )}
@@ -188,9 +240,36 @@ export default function CalendarScreen() {
               <Text className="mb-2 text-sm font-semibold uppercase text-ink-secondary">
                 {formatDay(day)}
               </Text>
-              {dayLessons.map((lesson) => (
-                <LessonCard key={lesson.id} lesson={lesson} isCoach={isCoach ?? false} />
-              ))}
+              {dayLessons.map((lesson) => {
+                const swappable =
+                  swapMode && lesson.status === 'confirmed' && Boolean(lesson.studentId);
+                if (!swapMode) {
+                  return <LessonCard key={lesson.id} lesson={lesson} isCoach={isCoach ?? false} />;
+                }
+                return (
+                  <Pressable
+                    key={lesson.id}
+                    disabled={!swappable}
+                    onPress={() => void toggleSwapPick(lesson.id)}
+                    className={`mb-2 rounded-card ${
+                      swapPicks.includes(lesson.id)
+                        ? 'border-2 border-primary'
+                        : swappable
+                          ? 'border-2 border-transparent'
+                          : 'opacity-40'
+                    }`}
+                  >
+                    <Card>
+                      <Text className="text-lg font-semibold text-ink">
+                        {formatDay(day)} · {formatTime(lesson.startsAt)}
+                      </Text>
+                      <Text className="text-base text-ink-secondary">
+                        {lesson.studentName ?? t('swap.noStudent')}
+                      </Text>
+                    </Card>
+                  </Pressable>
+                );
+              })}
             </View>
           );
         })}

@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Share, Text, View } from 'react-native';
 import { z } from 'zod';
 
 import { Avatar } from '@/components/ui/avatar';
@@ -18,6 +18,7 @@ import { useMyPackages } from '@/features/packages/hooks/use-packages';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import {
     useAddStudent,
+    useClaimInvite,
     useMyCoaches,
     useRemoveStudent,
     useSetStudentArchived,
@@ -125,6 +126,7 @@ export default function StudentsScreen() {
       >
         <View className="pt-4">
           <Text className="mb-4 text-3xl font-bold text-ink">{t('students.myCoaches')}</Text>
+          <ClaimInviteCard />
           {(coaches ?? []).map((coach) => (
             <Card key={coach.coachId} className="mb-2">
               <View className="flex-row items-center gap-3">
@@ -227,6 +229,16 @@ export default function StudentsScreen() {
                         ? t('students.invited', { email: student.inviteEmail })
                         : t('students.notUsingApp')}
                   </Text>
+                  {!student.profileId && (
+                    <Pressable
+                      onPress={() => void shareInviteCode(student.inviteCode, t)}
+                      className="mt-1 flex-row items-center gap-1"
+                    >
+                      <Text className="text-xs font-semibold text-primary">
+                        {t('students.inviteCode', { code: student.inviteCode })} · {t('students.shareCode')}
+                      </Text>
+                    </Pressable>
+                  )}
                   <Text className="mt-1 text-xs text-primary">
                     {t('students.tapForPackages')}
                   </Text>
@@ -282,6 +294,66 @@ export default function StudentsScreen() {
         )}
       </View>
     </Screen>
+  );
+}
+
+/** Shares the invite code (native share sheet; clipboard on web). */
+async function shareInviteCode(code: string, t: Translate) {
+  const message = t('students.inviteShareMessage', { code });
+  if (Platform.OS === 'web') {
+    try {
+      await navigator.clipboard.writeText(message);
+      showAlert(t('students.codeCopied'), message);
+    } catch {
+      showAlert(t('students.inviteCode', { code }), message);
+    }
+    return;
+  }
+  try {
+    await Share.share({ message });
+  } catch {
+    // User dismissed the share sheet — nothing to do.
+  }
+}
+
+/** Student enters a coach's invite code to join their roster instantly. */
+function ClaimInviteCard() {
+  const { t } = useI18n();
+  const [code, setCode] = useState('');
+  const claimInvite = useClaimInvite();
+
+  const handleClaim = () => {
+    const trimmed = code.trim();
+    if (!trimmed) return;
+    claimInvite.mutate(trimmed, {
+      onSuccess: () => {
+        setCode('');
+        showAlert(t('students.linkedSuccess'), t('students.linkedSuccessBody'));
+      },
+      onError: (error) => showAlert(t('students.couldNotLink'), error.message),
+    });
+  };
+
+  return (
+    <Card className="mb-4">
+      <Text className="mb-1 text-lg font-semibold text-ink">{t('students.linkCoachTitle')}</Text>
+      <Text className="mb-3 text-sm leading-5 text-ink-secondary">
+        {t('students.linkCoachBody')}
+      </Text>
+      <TextField
+        label={t('students.inviteCodeLabel')}
+        value={code}
+        onChangeText={setCode}
+        placeholder="3F9A2C"
+        autoCapitalize="characters"
+      />
+      <Button
+        title={t('students.linkCoach')}
+        onPress={handleClaim}
+        loading={claimInvite.isPending}
+        disabled={!code.trim()}
+      />
+    </Card>
   );
 }
 
