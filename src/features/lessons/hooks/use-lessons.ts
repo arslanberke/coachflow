@@ -17,6 +17,8 @@ import {
   proposeReschedule,
   requestLesson,
   respondReschedule,
+  sendWeeklySummary,
+  swapLessons,
   updateLessonNotes,
   withdrawRequest,
 } from '@/services/lessons';
@@ -84,9 +86,11 @@ export function useCompletePastLessons(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     void completePastLessons()
+      .then(() => sendWeeklySummary())
       .then(() => {
         void queryClient.invalidateQueries({ queryKey: ['lessons'] });
         void queryClient.invalidateQueries({ queryKey: ['packages'] });
+        void queryClient.invalidateQueries({ queryKey: ['notifications'] });
       })
       .catch(() => {
         // Non-fatal: history simply refreshes on the next launch.
@@ -140,8 +144,8 @@ export function useDecideLesson() {
 export function useUpdateLessonNotes() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ lessonId, notes }: { lessonId: string; notes: string }) =>
-      updateLessonNotes(lessonId, notes),
+    mutationFn: ({ lessonId, notes, focus }: { lessonId: string; notes: string; focus: string }) =>
+      updateLessonNotes(lessonId, notes, focus),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['lessons'] });
     },
@@ -162,6 +166,15 @@ export function useRespondReschedule() {
   return useMutation({
     mutationFn: ({ lessonId, accept }: { lessonId: string; accept: boolean }) =>
       respondReschedule(lessonId, accept),
+    onSuccess: invalidate,
+  });
+}
+
+export function useSwapLessons() {
+  const invalidate = useInvalidateLessons();
+  return useMutation({
+    mutationFn: ({ lessonA, lessonB }: { lessonA: string; lessonB: string }) =>
+      swapLessons(lessonA, lessonB),
     onSuccess: invalidate,
   });
 }

@@ -27,6 +27,72 @@ function weeklyStreak(lessons: Lesson[]): number {
   return streak;
 }
 
+/** Total completed lesson time, rounded to whole hours. */
+function totalHours(lessons: Lesson[]): number {
+  const ms = lessons.reduce(
+    (sum, l) => sum + (new Date(l.endsAt).getTime() - new Date(l.startsAt).getTime()),
+    0,
+  );
+  return Math.round(ms / 3_600_000);
+}
+
+/**
+ * Distribution of focus topics across completed lessons, from the
+ * coach's comma-separated focus tags. Percentages are lesson counts —
+ * nothing subjective, just "how often did we work on X".
+ */
+function focusDistribution(lessons: Lesson[]): { topic: string; count: number; pct: number }[] {
+  const counts = new Map<string, { topic: string; count: number }>();
+  let total = 0;
+  for (const lesson of lessons) {
+    if (!lesson.focus) continue;
+    const topics = new Set(
+      lesson.focus
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((s) => s.toLocaleLowerCase()),
+    );
+    for (const key of topics) {
+      const entry = counts.get(key) ?? { topic: key, count: 0 };
+      entry.count += 1;
+      counts.set(key, entry);
+      total += 1;
+    }
+  }
+  if (total === 0) return [];
+  return [...counts.values()]
+    .sort((a, b) => b.count - a.count)
+    .map(({ topic, count }) => ({ topic, count, pct: Math.round((count / total) * 100) }));
+}
+
+/** Horizontal bars showing how lesson time is split across topics. */
+export function FocusBreakdown({ lessons }: { lessons: Lesson[] }) {
+  const { t } = useI18n();
+  const rows = focusDistribution(lessons);
+  if (rows.length === 0) return null;
+
+  return (
+    <Card className="mt-2">
+      <Text className="mb-1 text-base font-semibold text-ink">{t('focus.title')}</Text>
+      <Text className="mb-3 text-xs text-ink-secondary">{t('focus.hint')}</Text>
+      {rows.map((row) => (
+        <View key={row.topic} className="mb-2">
+          <View className="mb-1 flex-row justify-between">
+            <Text className="text-sm font-medium capitalize text-ink">{row.topic}</Text>
+            <Text className="text-sm text-ink-secondary">
+              {row.pct}% · {row.count === 1 ? t('focus.lessonOne') : t('focus.lessonMany', { count: row.count })}
+            </Text>
+          </View>
+          <View className="h-2 overflow-hidden rounded-full bg-primary-light">
+            <View className="h-2 rounded-full bg-primary" style={{ width: `${row.pct}%` }} />
+          </View>
+        </View>
+      ))}
+    </Card>
+  );
+}
+
 function StatTile({
   icon,
   value,
@@ -56,6 +122,7 @@ export function StudentProgressCard() {
 
   const completed = history ?? [];
   const streak = weeklyStreak(completed);
+  const hours = totalHours(completed);
   const remaining = (packages ?? []).reduce(
     (sum, p) => sum + (p.totalLessons - p.usedLessons),
     0,
@@ -78,6 +145,11 @@ export function StudentProgressCard() {
           value={String(streak)}
           label={t('studentProgress.weekStreak')}
         />
+        <StatTile
+          icon="time-outline"
+          value={String(hours)}
+          label={t('studentProgress.totalHours')}
+        />
         {hasPackages && (
           <StatTile
             icon="ticket-outline"
@@ -86,6 +158,7 @@ export function StudentProgressCard() {
           />
         )}
       </View>
+      <FocusBreakdown lessons={completed} />
       {streak >= 3 && (
         <Text className="mt-2 text-sm font-semibold text-primary">
           {t('studentProgress.streakPraise', { count: streak })}

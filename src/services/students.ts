@@ -8,6 +8,7 @@ interface StudentRow {
   display_name: string;
   phone: string | null;
   invite_email: string | null;
+  invite_code: string;
   archived_at: string | null;
   created_at: string;
 }
@@ -20,6 +21,7 @@ function toStudent(row: StudentRow): Student {
     displayName: row.display_name,
     phone: row.phone,
     inviteEmail: row.invite_email,
+    inviteCode: row.invite_code,
     archivedAt: row.archived_at,
     createdAt: row.created_at,
   };
@@ -63,6 +65,12 @@ export async function setStudentArchived(studentId: string, archived: boolean) {
 
 export async function removeStudent(studentId: string) {
   const { error } = await supabase.from('students').delete().eq('id', studentId);
+  if (error) throw error;
+}
+
+/** A signed-in student links to a coach's roster with an invite code. */
+export async function claimInvite(code: string) {
+  const { error } = await supabase.rpc('claim_invite', { p_code: code });
   if (error) throw error;
 }
 

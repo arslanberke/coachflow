@@ -10,6 +10,7 @@ interface LessonRow {
   status: LessonStatus;
   location: string | null;
   notes: string | null;
+  focus: string | null;
   proposed_starts_at: string | null;
   proposed_ends_at: string | null;
   reschedule_by: string | null;
@@ -27,6 +28,7 @@ function toLesson(row: LessonRow): Lesson {
     status: row.status,
     location: row.location,
     notes: row.notes,
+    focus: row.focus,
     proposedStartsAt: row.proposed_starts_at,
     proposedEndsAt: row.proposed_ends_at,
     rescheduleBy: row.reschedule_by,
@@ -135,10 +137,11 @@ export async function fetchCompletedThisMonth(coachId: string): Promise<number> 
 }
 
 /** Coach writes or edits the note on one of their lessons. */
-export async function updateLessonNotes(lessonId: string, notes: string) {
+export async function updateLessonNotes(lessonId: string, notes: string, focus: string) {
   const { error } = await supabase.rpc('set_lesson_notes', {
     p_lesson_id: lessonId,
     p_notes: notes,
+    p_focus: focus,
   });
   if (error) throw error;
 }
@@ -230,6 +233,24 @@ export async function bookStudent(lessonId: string, studentId: string) {
     p_lesson_id: lessonId,
     p_student_id: studentId,
   });
+  if (error) throw error;
+}
+
+/** Coach exchanges the students of two confirmed lessons; both are notified. */
+export async function swapLessons(lessonA: string, lessonB: string) {
+  const { error } = await supabase.rpc('swap_lessons', {
+    p_lesson_a: lessonA,
+    p_lesson_b: lessonB,
+  });
+  if (error) throw error;
+}
+
+/**
+ * Once per week, asks the database to post a digest of the user's
+ * confirmed lessons in the next 7 days. Idempotent; called on launch.
+ */
+export async function sendWeeklySummary() {
+  const { error } = await supabase.rpc('send_weekly_summary');
   if (error) throw error;
 }
 

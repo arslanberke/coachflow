@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { ProgressLog } from '@/features/lessons/components/progress-log';
+import { FocusBreakdown } from '@/features/lessons/components/student-progress-card';
 import { useStudentHistory, useUpdateLessonNotes } from '@/features/lessons/hooks/use-lessons';
 import { useCreatePackage, useSetPackagePaid, useStudentPackages } from '@/features/packages/hooks/use-packages';
 import { useProfile } from '@/features/profile/hooks/use-profile';
@@ -181,7 +182,12 @@ export default function StudentDetailScreen() {
 
 function StudentProgress({ studentId }: { studentId: string | undefined }) {
   const { data: history } = useStudentHistory(studentId);
-  return <ProgressLog lessons={history ?? []} />;
+  return (
+    <View>
+      <FocusBreakdown lessons={history ?? []} />
+      <ProgressLog lessons={history ?? []} />
+    </View>
+  );
 }
 
 function LessonHistory({ studentId }: { studentId: string | undefined }) {
@@ -211,11 +217,12 @@ function HistoryCard({ lesson }: { lesson: Lesson }) {
   const { t } = useI18n();
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(lesson.notes ?? '');
+  const [focusDraft, setFocusDraft] = useState(lesson.focus ?? '');
   const updateNotes = useUpdateLessonNotes();
 
   const handleSave = () => {
     updateNotes.mutate(
-      { lessonId: lesson.id, notes: draft },
+      { lessonId: lesson.id, notes: draft, focus: focusDraft },
       {
         onSuccess: () => setIsEditing(false),
         onError: (error) => showAlert(t('studentDetail.couldNotSaveNote'), error.message),
@@ -237,6 +244,13 @@ function HistoryCard({ lesson }: { lesson: Lesson }) {
             placeholder={t('studentDetail.notePlaceholder')}
             multiline
           />
+          <TextField
+            label={t('studentDetail.lessonFocus')}
+            value={focusDraft}
+            onChangeText={setFocusDraft}
+            placeholder={t('studentDetail.focusPlaceholder')}
+            autoCapitalize="none"
+          />
           <View className="flex-row gap-2">
             <View className="flex-1">
               <Button title={t('studentDetail.saveNote')} onPress={handleSave} loading={updateNotes.isPending} />
@@ -251,11 +265,21 @@ function HistoryCard({ lesson }: { lesson: Lesson }) {
           {lesson.notes && (
             <Text className="mb-2 text-sm leading-5 text-ink-secondary">{lesson.notes}</Text>
           )}
+          {lesson.focus && (
+            <View className="mb-2 flex-row flex-wrap gap-1">
+              {lesson.focus.split(',').map((tag) => (
+                <View key={tag} className="rounded-full bg-primary-light px-2 py-0.5">
+                  <Text className="text-xs font-semibold text-primary">{tag.trim()}</Text>
+                </View>
+              ))}
+            </View>
+          )}
           <Button
             title={lesson.notes ? t('studentDetail.editNote') : t('studentDetail.addNote')}
             variant="secondary"
             onPress={() => {
               setDraft(lesson.notes ?? '');
+              setFocusDraft(lesson.focus ?? '');
               setIsEditing(true);
             }}
           />

@@ -82,6 +82,9 @@ const en = {
   'dashboard.myPendingRequests': 'My pending requests',
   'dashboard.notifications': 'Notifications',
   'dashboard.tapToMarkRead': 'Tap to mark as read',
+  'dashboard.group.today': 'Today',
+  'dashboard.group.thisWeek': 'This week',
+  'dashboard.group.older': 'Older',
   'dashboard.next7Days': 'Next 7 days',
   'dashboard.thisMonthCalendar': 'Monthly calendar',
   'dashboard.noUpcoming': 'No confirmed lessons in the next 7 days.',
@@ -90,6 +93,17 @@ const en = {
   'calendar.prev': '← Prev',
   'calendar.next': 'Next →',
   'calendar.addOpenSlot': 'Add open slot',
+
+  // Lesson swap (coach)
+  'swap.enterSwap': 'Swap two lessons',
+  'swap.exitSwap': 'Exit swap mode',
+  'swap.hint': 'Tap two confirmed lessons with different students to swap their times. Both students get notified.',
+  'swap.confirmTitle': 'Swap lessons',
+  'swap.confirmBody': 'The two students will trade lesson times and both will be notified. Continue?',
+  'swap.doneTitle': 'Lessons swapped',
+  'swap.doneBody': 'Both students have been notified of their new times.',
+  'swap.couldNotSwap': 'Could not swap',
+  'swap.noStudent': 'No student',
   'calendar.notOnRoster':
     "You are not on any coach's student list yet. Ask your coach to add you with the email you signed up with.",
   'calendar.noLessonsWeek': 'No lessons this week.',
@@ -208,7 +222,14 @@ const en = {
   'studentProgress.lessonsDone': 'Lessons completed',
   'studentProgress.weekStreak': 'Week streak',
   'studentProgress.lessonsLeft': 'Lessons left',
+  'studentProgress.totalHours': 'Hours trained',
   'studentProgress.streakPraise': "{count} weeks in a row — keep it up! 🔥",
+
+  // Focus / topic distribution
+  'focus.title': 'What you worked on',
+  'focus.hint': 'Share of lessons that covered each topic — spot what needs more time.',
+  'focus.lessonOne': '1 lesson',
+  'focus.lessonMany': '{count} lessons',
 
   // Onboarding
   'onboarding.skip': 'Skip',
@@ -256,6 +277,19 @@ const en = {
   'students.pastLessons': 'Past lessons',
   'students.coachNote': "Coach's note: {note}",
   'students.noCompleted': 'No completed lessons yet.',
+  'students.inviteCode': 'Invite code: {code}',
+  'students.shareCode': 'Share',
+  'students.inviteShareMessage':
+    'Join me on CoachFlow! Sign up and enter this invite code to link to my roster: {code}',
+  'students.codeCopied': 'Copied to clipboard',
+  'students.linkCoachTitle': 'Link to a coach',
+  'students.linkCoachBody':
+    'Got an invite code from your coach? Enter it here to join their roster instantly.',
+  'students.inviteCodeLabel': 'Invite code',
+  'students.linkCoach': 'Link to coach',
+  'students.linkedSuccess': 'Linked!',
+  'students.linkedSuccessBody': "You're now on your coach's roster.",
+  'students.couldNotLink': 'Could not link',
 
   // Student detail (coach)
   'studentDetail.student': 'Student',
@@ -270,6 +304,8 @@ const en = {
   'studentDetail.lessonHistory': 'Lesson history',
   'studentDetail.lessonNote': 'Lesson note (visible to the student)',
   'studentDetail.notePlaceholder': 'What did you work on?',
+  'studentDetail.lessonFocus': 'Topics worked on (optional, comma-separated)',
+  'studentDetail.focusPlaceholder': 'forehand, backhand, serve',
   'studentDetail.saveNote': 'Save note',
   'studentDetail.editNote': 'Edit note',
   'studentDetail.addNote': 'Add note',
@@ -286,6 +322,8 @@ const en = {
   'profile.saved': 'Profile saved',
   'profile.savedBody': 'Your changes are live.',
   'profile.nameMin': 'Enter your name',
+  'profile.activeStudents': 'Active students',
+  'profile.lessonsThisMonth': 'Lessons this month',
 
   // Settings
   'settings.slotAlerts': 'Slot alerts',
@@ -366,6 +404,9 @@ const tr: Record<TranslationKey, string> = {
   'dashboard.myPendingRequests': 'Bekleyen isteklerim',
   'dashboard.notifications': 'Bildirimler',
   'dashboard.tapToMarkRead': 'Okundu saymak için dokun',
+  'dashboard.group.today': 'Bugün',
+  'dashboard.group.thisWeek': 'Bu hafta',
+  'dashboard.group.older': 'Daha eski',
   'dashboard.next7Days': 'Önümüzdeki 7 gün',
   'dashboard.thisMonthCalendar': 'Aylık takvim',
   'dashboard.noUpcoming': 'Önümüzdeki 7 günde onaylanmış ders yok.',
@@ -373,6 +414,16 @@ const tr: Record<TranslationKey, string> = {
   'calendar.prev': '← Önceki',
   'calendar.next': 'Sonraki →',
   'calendar.addOpenSlot': 'Boş saat ekle',
+
+  'swap.enterSwap': 'İki dersi takas et',
+  'swap.exitSwap': 'Takas modundan çık',
+  'swap.hint': 'Farklı öğrencilere ait iki onaylı derse dokun, saatleri takas edilsin. İki öğrenciye de bildirim gider.',
+  'swap.confirmTitle': 'Dersleri takas et',
+  'swap.confirmBody': 'İki öğrencinin ders saatleri karşılıklı değişecek ve ikisine de bildirim gidecek. Devam edilsin mi?',
+  'swap.doneTitle': 'Dersler takas edildi',
+  'swap.doneBody': 'İki öğrenciye de yeni saatleri bildirildi.',
+  'swap.couldNotSwap': 'Takas yapılamadı',
+  'swap.noStudent': 'Öğrenci yok',
   'calendar.notOnRoster':
     'Henüz hiçbir koçun öğrenci listesinde değilsin. Koçundan, kayıt olduğun e-postayla seni eklemesini iste.',
   'calendar.noLessonsWeek': 'Bu hafta ders yok.',
@@ -483,7 +534,13 @@ const tr: Record<TranslationKey, string> = {
   'studentProgress.lessonsDone': 'Tamamlanan ders',
   'studentProgress.weekStreak': 'Haftalık seri',
   'studentProgress.lessonsLeft': 'Kalan ders',
+  'studentProgress.totalHours': 'Toplam saat',
   'studentProgress.streakPraise': '{count} haftadır aksatmadın — böyle devam! 🔥',
+
+  'focus.title': 'Neler çalıştın',
+  'focus.hint': 'Her konunun derslerdeki payı — neye daha çok zaman lazım hemen görürsün.',
+  'focus.lessonOne': '1 ders',
+  'focus.lessonMany': '{count} ders',
 
   'onboarding.skip': 'Geç',
   'onboarding.next': 'İleri',
@@ -529,6 +586,19 @@ const tr: Record<TranslationKey, string> = {
   'students.pastLessons': 'Geçmiş dersler',
   'students.coachNote': 'Koçun notu: {note}',
   'students.noCompleted': 'Henüz tamamlanmış ders yok.',
+  'students.inviteCode': 'Davet kodu: {code}',
+  'students.shareCode': 'Paylaş',
+  'students.inviteShareMessage':
+    "CoachFlow'a katıl! Kayıt ol ve listeme bağlanmak için şu davet kodunu gir: {code}",
+  'students.codeCopied': 'Panoya kopyalandı',
+  'students.linkCoachTitle': 'Koçuna bağlan',
+  'students.linkCoachBody':
+    'Koçundan davet kodu aldıysan buraya gir, listesine anında bağlan.',
+  'students.inviteCodeLabel': 'Davet kodu',
+  'students.linkCoach': 'Koça bağlan',
+  'students.linkedSuccess': 'Bağlandı!',
+  'students.linkedSuccessBody': 'Artık koçunun öğrenci listesindesin.',
+  'students.couldNotLink': 'Bağlanamadı',
 
   'studentDetail.student': 'Öğrenci',
   'studentDetail.packages': 'Paketler',
@@ -542,6 +612,8 @@ const tr: Record<TranslationKey, string> = {
   'studentDetail.lessonHistory': 'Ders geçmişi',
   'studentDetail.lessonNote': 'Ders notu (öğrenci görür)',
   'studentDetail.notePlaceholder': 'Bugün ne çalıştınız?',
+  'studentDetail.lessonFocus': 'Çalışılan konular (isteğe bağlı, virgülle ayır)',
+  'studentDetail.focusPlaceholder': 'forehand, backhand, servis',
   'studentDetail.saveNote': 'Notu kaydet',
   'studentDetail.editNote': 'Notu düzenle',
   'studentDetail.addNote': 'Not ekle',
@@ -557,6 +629,8 @@ const tr: Record<TranslationKey, string> = {
   'profile.saved': 'Profil kaydedildi',
   'profile.savedBody': 'Değişikliklerin yayında.',
   'profile.nameMin': 'Adını gir',
+  'profile.activeStudents': 'Aktif öğrenci',
+  'profile.lessonsThisMonth': 'Bu ay ders',
 
   'settings.slotAlerts': 'Boşalan saat bildirimleri',
   'settings.slotAlertsBody':

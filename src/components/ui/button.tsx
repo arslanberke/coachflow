@@ -1,4 +1,5 @@
-import { ActivityIndicator, Pressable, Text } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { ActivityIndicator, Platform, Pressable, Text } from 'react-native';
 
 import { Colors } from '@/constants/theme';
 
@@ -35,7 +36,12 @@ export function Button({
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        if (Platform.OS !== 'web') {
+          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        }
+        onPress();
+      }}
       disabled={isDisabled}
       className={`h-14 items-center justify-center rounded-button shadow-sm active:scale-[0.98] active:opacity-80 ${containerStyles[variant]} ${isDisabled ? 'opacity-50' : ''}`}
     >

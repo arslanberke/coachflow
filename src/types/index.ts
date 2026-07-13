@@ -42,6 +42,7 @@ export interface Student {
   displayName: string;
   phone: string | null;
   inviteEmail: string | null;
+  inviteCode: string; // short code the coach shares so the student can link
   archivedAt: string | null; // set when the coach archives this student
   createdAt: string;
 }
@@ -56,6 +57,7 @@ export interface Lesson {
   status: LessonStatus;
   location: string | null;
   notes: string | null;
+  focus: string | null; // comma-separated topics worked on (e.g. "forehand, servis")
   proposedStartsAt: string | null; // pending reschedule proposal, if any
   proposedEndsAt: string | null;
   rescheduleBy: string | null; // profile id of whoever proposed it
