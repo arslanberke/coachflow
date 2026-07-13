@@ -1,6 +1,8 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Text, View } from 'react-native';
 
 import { Card } from '@/components/ui/card';
+import { useThemeColors } from '@/constants/theme';
 import { useCompletedThisMonth } from '@/features/lessons/hooks/use-lessons';
 import { useMyPackages, usePackagesThisMonth } from '@/features/packages/hooks/use-packages';
 import { useI18n, type Translate } from '@/lib/i18n';
@@ -23,6 +25,31 @@ function studentsNeedingRenewal(packages: LessonPackage[], t: Translate): string
   return names;
 }
 
+/** Small stat tile with an accent icon circle and a big number. */
+function StatCard({
+  icon,
+  label,
+  value,
+  caption,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  value: string;
+  caption?: string;
+}) {
+  const colors = useThemeColors();
+  return (
+    <Card className="flex-1">
+      <View className="mb-2 h-10 w-10 items-center justify-center rounded-full bg-primary-light">
+        <Ionicons name={icon} size={20} color={colors.primary} />
+      </View>
+      <Text className="text-2xl font-bold text-ink">{value}</Text>
+      <Text className="text-sm text-ink-secondary">{label}</Text>
+      {caption ? <Text className="mt-0.5 text-xs text-ink-tertiary">{caption}</Text> : null}
+    </Card>
+  );
+}
+
 /** Coach dashboard summary: package revenue, lessons this month, renewals due. */
 export function CoachStatsCard({ coachId }: { coachId: string }) {
   const { t } = useI18n();
@@ -38,23 +65,21 @@ export function CoachStatsCard({ coachId }: { coachId: string }) {
   return (
     <View className="mb-4">
       <Text className="mb-2 text-lg font-semibold text-ink">{t('stats.thisMonth')}</Text>
-      <Card className="mb-2">
-        <View className="flex-row justify-between">
-          <View>
-            <Text className="text-sm text-ink-secondary">{t('stats.packageSales')}</Text>
-            <Text className="text-lg font-semibold text-ink">
-              {(revenueCents / 100).toLocaleString()} TRY
-            </Text>
-            <Text className="text-xs text-ink-tertiary">
-              {sold.length === 1 ? t('stats.soldOne') : t('stats.soldMany', { count: sold.length })}
-            </Text>
-          </View>
-          <View className="items-end">
-            <Text className="text-sm text-ink-secondary">{t('stats.lessonsCompleted')}</Text>
-            <Text className="text-lg font-semibold text-ink">{completedThisMonth ?? 0}</Text>
-          </View>
-        </View>
-      </Card>
+      <View className="mb-2 flex-row gap-2">
+        <StatCard
+          icon="cash-outline"
+          value={`${(revenueCents / 100).toLocaleString()} TRY`}
+          label={t('stats.packageSales')}
+          caption={
+            sold.length === 1 ? t('stats.soldOne') : t('stats.soldMany', { count: sold.length })
+          }
+        />
+        <StatCard
+          icon="checkmark-done-outline"
+          value={String(completedThisMonth ?? 0)}
+          label={t('stats.lessonsCompleted')}
+        />
+      </View>
       {renewals.length > 0 && (
         <Card className="mb-2">
           <Text className="text-base font-semibold text-ink">{t('stats.renewalsNeeded')}</Text>

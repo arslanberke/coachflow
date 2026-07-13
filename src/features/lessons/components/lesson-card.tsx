@@ -1,8 +1,11 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
+import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { useThemeColors } from '@/constants/theme';
 import { AssignStudentForm } from '@/features/lessons/components/assign-student-form';
 import { RescheduleForm } from '@/features/lessons/components/reschedule-form';
 import {
@@ -30,6 +33,14 @@ const statusStyles: Record<LessonStatus, string> = {
   cancelled: 'bg-surface text-ink-secondary',
 };
 
+const statusIcons: Record<LessonStatus, keyof typeof Ionicons.glyphMap> = {
+  available: 'time-outline',
+  requested: 'hourglass-outline',
+  confirmed: 'checkmark-circle',
+  completed: 'checkmark-done',
+  cancelled: 'close-circle',
+};
+
 interface LessonCardProps {
   lesson: Lesson;
   isCoach: boolean;
@@ -38,6 +49,14 @@ interface LessonCardProps {
 /** One slot on the calendar with the actions the current user may take. */
 export function LessonCard({ lesson, isCoach }: LessonCardProps) {
   const { t } = useI18n();
+  const colors = useThemeColors();
+  const statusIconColors: Record<LessonStatus, string> = {
+    available: colors.primary,
+    requested: '#FF9500',
+    confirmed: colors.success,
+    completed: colors.inkSecondary,
+    cancelled: colors.inkSecondary,
+  };
   const { data: profile } = useProfile();
   const requestLesson = useRequestLesson();
   const cancelLesson = useCancelLesson();
@@ -105,13 +124,23 @@ export function LessonCard({ lesson, isCoach }: LessonCardProps) {
             {formatTime(lesson.startsAt)} – {formatTime(lesson.endsAt)}
           </Text>
           {lesson.studentName && isCoach && (
-            <Text className="text-base text-ink-secondary">{lesson.studentName}</Text>
+            <View className="mt-1 flex-row items-center gap-2">
+              <Avatar name={lesson.studentName} size="sm" />
+              <Text className="text-base text-ink-secondary">{lesson.studentName}</Text>
+            </View>
           )}
           {lesson.location && (
             <Text className="text-sm text-ink-secondary">{lesson.location}</Text>
           )}
         </View>
-        <View className={`rounded-full px-3 py-1 ${statusStyles[lesson.status].split(' ')[0]}`}>
+        <View
+          className={`flex-row items-center gap-1 rounded-full px-3 py-1 ${statusStyles[lesson.status].split(' ')[0]}`}
+        >
+          <Ionicons
+            name={statusIcons[lesson.status]}
+            size={14}
+            color={statusIconColors[lesson.status]}
+          />
           <Text className={`text-sm font-semibold ${statusStyles[lesson.status].split(' ')[1]}`}>
             {statusLabel(t, lesson.status)}
           </Text>

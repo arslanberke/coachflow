@@ -3,9 +3,10 @@ import { Link } from 'expo-router';
 import { useCallback, useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { Avatar } from '@/components/ui/avatar';
 import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
-import { ErrorCard, LoadingCard } from '@/components/ui/states';
+import { EmptyCard, ErrorCard, LoadingCard } from '@/components/ui/states';
 import { MyRequestCard } from '@/features/lessons/components/my-request-card';
 import { PendingRequestCard } from '@/features/lessons/components/pending-request-card';
 import { WeekSummaryCard } from '@/features/lessons/components/week-summary-card';
@@ -82,10 +83,18 @@ export default function DashboardScreen() {
         )}
 
         <Card className="mb-4">
-          <Text className="mb-1 text-sm text-ink-secondary">{t('dashboard.welcomeBack')}</Text>
-          <Text className="text-lg font-semibold text-ink">
-            {profile?.fullName || '...'} ({isCoach ? t('auth.roleCoach') : t('auth.roleStudent')})
-          </Text>
+          <View className="flex-row items-center gap-3">
+            <Avatar name={profile?.fullName ?? '?'} imageUrl={profile?.avatarUrl} />
+            <View>
+              <Text className="mb-0.5 text-sm text-ink-secondary">
+                {t('dashboard.welcomeBack')}
+              </Text>
+              <Text className="text-lg font-semibold text-ink">
+                {profile?.fullName || '...'} (
+                {isCoach ? t('auth.roleCoach') : t('auth.roleStudent')})
+              </Text>
+            </View>
+          </View>
         </Card>
 
         {isCoach && profile && <CoachStatsCard coachId={profile.id} />}
@@ -162,11 +171,7 @@ export default function DashboardScreen() {
           </Card>
         ))}
         {upcoming.length === 0 && (
-          <Card>
-            <Text className="text-base leading-6 text-ink-secondary">
-              {t('dashboard.noUpcoming')}
-            </Text>
-          </Card>
+          <EmptyCard iconName="calendar-outline" message={t('dashboard.noUpcoming')} />
         )}
       </View>
     </Screen>

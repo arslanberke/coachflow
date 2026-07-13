@@ -37,7 +37,7 @@ export function Button({
     <Pressable
       onPress={onPress}
       disabled={isDisabled}
-      className={`h-14 items-center justify-center rounded-button shadow-sm active:opacity-80 ${containerStyles[variant]} ${isDisabled ? 'opacity-50' : ''}`}
+      className={`h-14 items-center justify-center rounded-button shadow-sm active:scale-[0.98] active:opacity-80 ${containerStyles[variant]} ${isDisabled ? 'opacity-50' : ''}`}
     >
       {loading ? (
         <ActivityIndicator color={variant === 'secondary' ? Colors.primary : '#FFFFFF'} />
