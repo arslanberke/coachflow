@@ -182,6 +182,12 @@ const en = {
   'stats.earningsHistory': 'Earnings history',
   'stats.pkgOne': '1 package',
   'stats.pkgMany': '{count} packages',
+  'stats.exportCsv': 'Export CSV',
+  'stats.couldNotExport': 'Could not export',
+
+  // Progress log
+  'progress.title': 'Progress log',
+  'progress.empty': 'No lesson notes yet — notes written after lessons will show up here as a progress diary.',
 
   // Students / roster
   'students.myCoaches': 'My coaches',
@@ -421,6 +427,11 @@ const tr: Record<TranslationKey, string> = {
   'stats.earningsHistory': 'Kazanç geçmişi',
   'stats.pkgOne': '1 paket',
   'stats.pkgMany': '{count} paket',
+  'stats.exportCsv': "CSV'ye aktar",
+  'stats.couldNotExport': 'Dışa aktarılamadı',
+
+  'progress.title': 'Gelişim günlüğü',
+  'progress.empty': 'Henüz ders notu yok — ders sonrası yazılan notlar burada gelişim günlüğü olarak görünecek.',
 
   'students.myCoaches': 'Koçlarım',
   'students.noCoach': 'Henüz koçun yok. Koçundan, kayıt olduğun e-postayla seni eklemesini iste.',
