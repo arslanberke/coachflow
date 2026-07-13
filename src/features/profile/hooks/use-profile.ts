@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { fetchCoachingTypes, updateProfile } from '@/services/profile';
+import { fetchCoachingTypes, updateProfile, uploadAvatar } from '@/services/profile';
 import { supabase } from '@/services/supabase';
 import { useAuthStore } from '@/store/auth-store';
 import type { Profile, UserRole } from '@/types';
@@ -46,6 +46,16 @@ export function useUpdateProfile() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updateProfile,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['profile'] });
+    },
+  });
+}
+
+export function useUploadAvatar() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: uploadAvatar,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['profile'] });
     },

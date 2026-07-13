@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -13,11 +14,11 @@ import { useMyHistory } from '@/features/lessons/hooks/use-lessons';
 import { useMyPackages } from '@/features/packages/hooks/use-packages';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import {
-  useAddStudent,
-  useMyCoaches,
-  useRemoveStudent,
-  useSetStudentArchived,
-  useStudents,
+    useAddStudent,
+    useMyCoaches,
+    useRemoveStudent,
+    useSetStudentArchived,
+    useStudents,
 } from '@/features/students/hooks/use-students';
 import { confirmAsync, showAlert } from '@/lib/alert';
 import { formatDateTime } from '@/lib/dates';
@@ -44,6 +45,7 @@ type StudentFormValues = z.infer<ReturnType<typeof makeStudentSchema>>;
 export default function StudentsScreen() {
   const router = useRouter();
   const { t } = useI18n();
+  const queryClient = useQueryClient();
   const { data: profile } = useProfile();
   const isCoach = profile?.role === 'coach';
 
@@ -114,7 +116,10 @@ export default function StudentsScreen() {
 
   if (!isCoach) {
     return (
-      <Screen>
+      <Screen
+        onRefresh={() => void queryClient.refetchQueries({ queryKey: ['my-coaches'] })}
+        refreshing={queryClient.isFetching({ queryKey: ['my-coaches'] }) > 0}
+      >
         <View className="pt-4">
           <Text className="mb-4 text-3xl font-bold text-ink">{t('students.myCoaches')}</Text>
           {(coaches ?? []).map((coach) => (
@@ -137,7 +142,10 @@ export default function StudentsScreen() {
   }
 
   return (
-    <Screen>
+    <Screen
+      onRefresh={() => void queryClient.refetchQueries({ queryKey: ['students'] })}
+      refreshing={queryClient.isFetching({ queryKey: ['students'] }) > 0}
+    >
       <View className="pt-4">
         <Text className="mb-4 text-3xl font-bold text-ink">{t('tabs.students')}</Text>
 

@@ -4,15 +4,23 @@ import { Pressable, Text, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
+import { AvailabilityTemplateSection } from '@/features/lessons/components/availability-template-section';
 import { NotificationPreferencesSection } from '@/features/notifications/components/notification-preferences-section';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import { showAlert } from '@/lib/alert';
 import { useI18n, useLanguageStore, type Language } from '@/lib/i18n';
+import { useThemeStore, type ThemePreference } from '@/lib/theme';
 import { signOut } from '@/services/auth';
 
 const languages: { value: Language; label: string }[] = [
   { value: 'tr', label: 'Türkçe' },
   { value: 'en', label: 'English' },
+];
+
+const themes: { value: ThemePreference; key: 'settings.themeSystem' | 'settings.themeLight' | 'settings.themeDark' }[] = [
+  { value: 'system', key: 'settings.themeSystem' },
+  { value: 'light', key: 'settings.themeLight' },
+  { value: 'dark', key: 'settings.themeDark' },
 ];
 
 /** Switch the app language; the choice is saved on the device. */
@@ -46,6 +54,38 @@ function LanguageSection() {
   );
 }
 
+/** Switch the app theme; the choice is saved on the device. */
+function ThemeSection() {
+  const { t } = useI18n();
+  const preference = useThemeStore((s) => s.preference);
+  const setPreference = useThemeStore((s) => s.setPreference);
+
+  return (
+    <Card className="mb-6">
+      <Text className="mb-3 text-lg font-semibold text-ink">{t('settings.theme')}</Text>
+      <View className="flex-row gap-3">
+        {themes.map((option) => (
+          <Pressable
+            key={option.value}
+            onPress={() => setPreference(option.value)}
+            className={`h-12 flex-1 items-center justify-center rounded-button ${
+              preference === option.value ? 'bg-primary' : 'bg-background'
+            }`}
+          >
+            <Text
+              className={`font-semibold ${
+                preference === option.value ? 'text-white' : 'text-ink-secondary'
+              }`}
+            >
+              {t(option.key)}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+    </Card>
+  );
+}
+
 export default function SettingsScreen() {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const { t } = useI18n();
@@ -70,6 +110,9 @@ export default function SettingsScreen() {
     <Screen>
       <View className="pt-4">
         <LanguageSection />
+        <ThemeSection />
+
+        {profile?.role === 'coach' && profile && <AvailabilityTemplateSection coachId={profile.id} />}
 
         {profile?.role === 'student' && <NotificationPreferencesSection userId={profile.id} />}
 

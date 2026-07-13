@@ -75,7 +75,7 @@ export interface LessonPackage {
   studentName?: string | null; // joined display_name, when available
 }
 
-/** In-app notification (push delivery comes in a later sprint). */
+/** In-app notification (push delivery via Expo Notifications). */
 export interface AppNotification {
   id: string;
   type: string; // 'slot_opened' | 'booking_requested' | 'booking_confirmed' | ...

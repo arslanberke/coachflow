@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
@@ -19,6 +20,7 @@ import { useI18n } from '@/lib/i18n';
  */
 export default function CalendarScreen() {
   const { t } = useI18n();
+  const queryClient = useQueryClient();
   const { data: profile } = useProfile();
   const isCoach = profile?.role === 'coach';
 
@@ -38,7 +40,10 @@ export default function CalendarScreen() {
   );
 
   return (
-    <Screen>
+    <Screen
+      onRefresh={() => void queryClient.refetchQueries({ queryKey: ['lessons'] })}
+      refreshing={queryClient.isFetching({ queryKey: ['lessons'] }) > 0}
+    >
       <View className="pt-4">
         <Text className="mb-4 text-3xl font-bold text-ink">{t('tabs.calendar')}</Text>
 

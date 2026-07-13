@@ -3,11 +3,13 @@ import { Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
 
 import { useThemeColors } from '@/constants/theme';
-import { useI18n } from '@/lib/i18n';
+import { useLessonReminders } from '@/features/lessons/hooks/use-lesson-reminders';
 import { useCompletePastLessons } from '@/features/lessons/hooks/use-lessons';
-import { useRealtimeUpdates } from '@/features/notifications/hooks/use-realtime-updates';
-import { useAuthStore } from '@/store/auth-store';
 import { useNotifications } from '@/features/notifications/hooks/use-notifications';
+import { usePushNotifications } from '@/features/notifications/hooks/use-push-notifications';
+import { useRealtimeUpdates } from '@/features/notifications/hooks/use-realtime-updates';
+import { useI18n } from '@/lib/i18n';
+import { useAuthStore } from '@/store/auth-store';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -22,6 +24,8 @@ export default function TabsLayout() {
   const colors = useThemeColors();
   const { t } = useI18n();
   useRealtimeUpdates();
+  usePushNotifications();
+  useLessonReminders();
   useCompletePastLessons(Boolean(useAuthStore((s) => s.session)));
 
   const { data: notifications } = useNotifications();

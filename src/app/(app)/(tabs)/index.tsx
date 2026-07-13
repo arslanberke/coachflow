@@ -1,20 +1,22 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'expo-router';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
+import { ErrorCard, LoadingCard } from '@/components/ui/states';
 import { MyRequestCard } from '@/features/lessons/components/my-request-card';
 import { PendingRequestCard } from '@/features/lessons/components/pending-request-card';
 import { WeekSummaryCard } from '@/features/lessons/components/week-summary-card';
 import {
-  useLessons,
-  useMyPendingRequests,
-  usePendingRequests,
+    useLessons,
+    useMyPendingRequests,
+    usePendingRequests,
 } from '@/features/lessons/hooks/use-lessons';
 import {
-  useMarkNotificationRead,
-  useNotifications,
+    useMarkNotificationRead,
+    useNotifications,
 } from '@/features/notifications/hooks/use-notifications';
 import { CoachStatsCard } from '@/features/packages/components/coach-stats-card';
 import { EarningsHistoryCard } from '@/features/packages/components/earnings-history-card';
@@ -30,7 +32,8 @@ import { useI18n } from '@/lib/i18n';
  */
 export default function DashboardScreen() {
   const { t } = useI18n();
-  const { data: profile } = useProfile();
+  const queryClient = useQueryClient();
+  const { data: profile, isLoading: profileLoading, error: profileError } = useProfile();
   const isCoach = profile?.role === 'coach';
 
   // Memoized so the query key stays stable across re-renders (a fresh
@@ -43,15 +46,24 @@ export default function DashboardScreen() {
   const { data: myRequests } = useMyPendingRequests(Boolean(profile) && !isCoach);
   const { data: coaches } = useMyCoaches(Boolean(profile) && !isCoach);
   const lessonsCoachId = isCoach ? profile?.id : coaches?.[0]?.coachId;
-  const { data: lessons } = useLessons(lessonsCoachId, window.from, window.to);
+  const { data: lessons, isLoading: lessonsLoading, error: lessonsError } = useLessons(lessonsCoachId, window.from, window.to);
   const { data: notifications } = useNotifications();
   const markRead = useMarkNotificationRead();
 
   const upcoming = (lessons ?? []).filter((l) => l.status === 'confirmed');
   const unread = (notifications ?? []).filter((n) => !n.readAt);
 
+  const handleRefresh = useCallback(async () => {
+    await Promise.all([
+      queryClient.refetchQueries({ queryKey: ['profile'] }),
+      queryClient.refetchQueries({ queryKey: ['lessons'] }),
+      queryClient.refetchQueries({ queryKey: ['pending-requests'] }),
+      queryClient.refetchQueries({ queryKey: ['notifications'] }),
+    ]);
+  }, [queryClient]);
+
   return (
-    <Screen>
+    <Screen onRefresh={handleRefresh} refreshing={queryClient.isFetching() > 0}>
       <View className="pt-4">
         <View className="mb-6 flex-row items-center justify-between">
           <Text className="text-3xl font-bold text-ink">{t('tabs.dashboard')}</Text>
@@ -59,6 +71,15 @@ export default function DashboardScreen() {
             {t('common.settings')}
           </Link>
         </View>
+
+        {profileLoading && <LoadingCard />}
+
+        {profileError && !profile && (
+          <ErrorCard
+            message={profileError.message}
+            onRetry={() => void queryClient.refetchQueries({ queryKey: ['profile'] })}
+          />
+        )}
 
         <Card className="mb-4">
           <Text className="mb-1 text-sm text-ink-secondary">{t('dashboard.welcomeBack')}</Text>
@@ -120,6 +141,13 @@ export default function DashboardScreen() {
         )}
 
         <Text className="mb-2 text-lg font-semibold text-ink">{t('dashboard.next7Days')}</Text>
+        {lessonsLoading && <LoadingCard />}
+        {lessonsError && !lessons && (
+          <ErrorCard
+            message={lessonsError.message}
+            onRetry={() => void queryClient.refetchQueries({ queryKey: ['lessons'] })}
+          />
+        )}
         {upcoming.map((lesson) => (
           <Card key={lesson.id} className="mb-2">
             <Text className="text-base font-semibold text-ink">

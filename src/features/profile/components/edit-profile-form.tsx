@@ -1,13 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import * as ImagePicker from 'expo-image-picker';
 import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { TextField } from '@/components/ui/text-field';
-import { useCoachingTypes, useUpdateProfile } from '@/features/profile/hooks/use-profile';
+import { useCoachingTypes, useUpdateProfile, useUploadAvatar } from '@/features/profile/hooks/use-profile';
 import { showAlert } from '@/lib/alert';
 import { useI18n, type Translate } from '@/lib/i18n';
 import type { Profile } from '@/types';
@@ -27,7 +28,24 @@ export function EditProfileForm({ profile }: { profile: Profile }) {
   const isCoach = profile.role === 'coach';
   const { data: coachingTypes } = useCoachingTypes(isCoach);
   const updateProfile = useUpdateProfile();
+  const uploadAvatar = useUploadAvatar();
   const [coachingTypeId, setCoachingTypeId] = useState(profile.coachingTypeId);
+
+  const pickImage = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+    if (result.canceled || !result.assets?.[0]) return;
+    uploadAvatar.mutate(
+      { userId: profile.id, uri: result.assets[0].uri },
+      {
+        onError: (error) => showAlert(t('profile.photoUploadFailed'), error.message),
+      },
+    );
+  };
 
   const profileSchema = useMemo(() => makeProfileSchema(t), [t]);
   const { control, handleSubmit } = useForm<ProfileFormValues>({
@@ -53,6 +71,27 @@ export function EditProfileForm({ profile }: { profile: Profile }) {
   return (
     <Card>
       <Text className="mb-4 text-lg font-semibold text-ink">{t('profile.edit')}</Text>
+
+      <View className="mb-4 items-center">
+        <Pressable onPress={pickImage} disabled={uploadAvatar.isPending}>
+          {profile.avatarUrl ? (
+            <Image
+              source={{ uri: profile.avatarUrl }}
+              className="h-24 w-24 rounded-full"
+              resizeMode="cover"
+            />
+          ) : (
+            <View className="h-24 w-24 items-center justify-center rounded-full bg-primary">
+              <Text className="text-3xl font-bold text-white">
+                {profile.fullName.charAt(0).toUpperCase()}
+              </Text>
+            </View>
+          )}
+          <Text className="mt-2 text-sm font-semibold text-primary">
+            {uploadAvatar.isPending ? t('common.loading') : t('profile.changePhoto')}
+          </Text>
+        </Pressable>
+      </View>
       <Controller
         control={control}
         name="fullName"

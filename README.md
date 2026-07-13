@@ -107,9 +107,16 @@ Building an installable iOS app (TestFlight) is done with **EAS Build** later �
 
 ## 8. Roadmap (next sprints)
 
-- Coach: create/edit availability slots on the calendar
-- Student: browse open slots, request a lesson; coach approves
-- Cancellations: slot re-opens, waitlisted students get notified
-- Push notifications (Expo Notifications)
-- Lesson packages & payment tracking
-- Dark mode, Android release, more coaching niches
+- Coach: create/edit availability slots on the calendar ✅
+- Student: browse open slots, request a lesson; coach approves ✅
+- Cancellations: slot re-opens, waitlisted students get notified ✅
+- Push notifications (Expo Notifications) ✅
+- Lesson packages & payment tracking ✅
+- Dark mode, Android release, more coaching niches ✅ (dark mode)
+- Lesson reminders (local notification 1h before lesson) ✅
+- Weekly availability templates (recurring slot generation) ✅
+- Profile photo upload (Supabase Storage) ✅
+- Pull-to-refresh on all main screens ✅
+- Loading & error states with retry ✅
+- Android release (EAS Build)
+- More coaching niches
