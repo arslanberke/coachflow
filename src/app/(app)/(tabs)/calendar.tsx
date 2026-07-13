@@ -6,11 +6,21 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { AddSlotForm } from '@/features/lessons/components/add-slot-form';
+import { DayDetail } from '@/features/lessons/components/day-detail';
 import { LessonCard } from '@/features/lessons/components/lesson-card';
+import { MonthView } from '@/features/lessons/components/month-view';
 import { useLessons } from '@/features/lessons/hooks/use-lessons';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import { useMyCoaches } from '@/features/students/hooks/use-students';
-import { addDays, formatDay, isSameDay, startOfWeek } from '@/lib/dates';
+import {
+  addDays,
+  addMonths,
+  formatDay,
+  formatMonthYear,
+  isSameDay,
+  startOfMonth,
+  startOfWeek,
+} from '@/lib/dates';
 import { useI18n } from '@/lib/i18n';
 
 /**
@@ -24,15 +34,26 @@ export default function CalendarScreen() {
   const { data: profile } = useProfile();
   const isCoach = profile?.role === 'coach';
 
+  const [view, setView] = useState<'week' | 'month'>('week');
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
+  const [monthStart, setMonthStart] = useState(() => startOfMonth(new Date()));
+  const [selectedDay, setSelectedDay] = useState<Date | null>(() => new Date());
   const [showAddSlot, setShowAddSlot] = useState(false);
   const [selectedCoachId, setSelectedCoachId] = useState<string | null>(null);
 
   const { data: coaches } = useMyCoaches(Boolean(profile) && !isCoach);
   const coachId = isCoach ? profile?.id : (selectedCoachId ?? coaches?.[0]?.coachId);
 
-  const weekEnd = useMemo(() => addDays(weekStart, 7), [weekStart]);
-  const { data: lessons, isLoading } = useLessons(coachId, weekStart, weekEnd);
+  const isMonth = view === 'month';
+  const rangeStart = useMemo(
+    () => (isMonth ? startOfWeek(monthStart) : weekStart),
+    [isMonth, monthStart, weekStart],
+  );
+  const rangeEnd = useMemo(
+    () => (isMonth ? addDays(startOfWeek(addMonths(monthStart, 1)), 7) : addDays(weekStart, 7)),
+    [isMonth, monthStart, weekStart],
+  );
+  const { data: lessons, isLoading } = useLessons(coachId, rangeStart, rangeEnd);
 
   const days = useMemo(
     () => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)),
@@ -69,14 +90,50 @@ export default function CalendarScreen() {
           </View>
         )}
 
+        <View className="mb-4 flex-row rounded-button bg-surface p-1 shadow-sm">
+          {(['week', 'month'] as const).map((option) => (
+            <Pressable
+              key={option}
+              onPress={() => setView(option)}
+              className={`flex-1 items-center rounded-button py-2 ${
+                view === option ? 'bg-primary shadow-sm' : ''
+              }`}
+            >
+              <Text
+                className={`text-sm font-semibold ${
+                  view === option ? 'text-white' : 'text-ink-secondary'
+                }`}
+              >
+                {t(`calendar.${option}View`)}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+
         <View className="mb-4 flex-row items-center justify-between">
-          <Pressable onPress={() => setWeekStart(addDays(weekStart, -7))} className="p-2">
+          <Pressable
+            onPress={() =>
+              isMonth
+                ? setMonthStart(addMonths(monthStart, -1))
+                : setWeekStart(addDays(weekStart, -7))
+            }
+            className="p-2"
+          >
             <Text className="text-lg font-semibold text-primary">{t('calendar.prev')}</Text>
           </Pressable>
           <Text className="text-base font-semibold text-ink">
-            {formatDay(weekStart)} – {formatDay(addDays(weekStart, 6))}
+            {isMonth
+              ? formatMonthYear(monthStart)
+              : `${formatDay(weekStart)} – ${formatDay(addDays(weekStart, 6))}`}
           </Text>
-          <Pressable onPress={() => setWeekStart(addDays(weekStart, 7))} className="p-2">
+          <Pressable
+            onPress={() =>
+              isMonth
+                ? setMonthStart(addMonths(monthStart, 1))
+                : setWeekStart(addDays(weekStart, 7))
+            }
+            className="p-2"
+          >
             <Text className="text-lg font-semibold text-primary">{t('calendar.next')}</Text>
           </Pressable>
         </View>
@@ -99,7 +156,29 @@ export default function CalendarScreen() {
           </Card>
         )}
 
-        {days.map((day) => {
+        {isMonth && coachId && (
+          <>
+            <MonthView
+              monthStart={monthStart}
+              lessons={lessons ?? []}
+              selectedDay={selectedDay}
+              onSelectDay={setSelectedDay}
+            />
+            {selectedDay && (
+              <DayDetail
+                day={selectedDay}
+                lessons={lessons ?? []}
+                isCoach={isCoach ?? false}
+                coachId={coachId}
+                workStartHour={profile?.workStartHour ?? 8}
+                workEndHour={profile?.workEndHour ?? 22}
+              />
+            )}
+          </>
+        )}
+
+        {!isMonth &&
+        days.map((day) => {
           const dayLessons = (lessons ?? []).filter((lesson) =>
             isSameDay(new Date(lesson.startsAt), day),
           );
@@ -116,7 +195,7 @@ export default function CalendarScreen() {
           );
         })}
 
-        {!isLoading && coachId && (lessons ?? []).length === 0 && (
+        {!isMonth && !isLoading && coachId && (lessons ?? []).length === 0 && (
           <Card>
             <Text className="text-base leading-6 text-ink-secondary">
               {isCoach ? t('calendar.noLessonsWeekCoach') : t('calendar.noLessonsWeek')}

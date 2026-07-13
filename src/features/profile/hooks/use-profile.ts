@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { fetchCoachingTypes, updateProfile, uploadAvatar } from '@/services/profile';
+import { fetchCoachingTypes, updateProfile, updateWorkingHours, uploadAvatar } from '@/services/profile';
 import { supabase } from '@/services/supabase';
 import { useAuthStore } from '@/store/auth-store';
 import type { Profile, UserRole } from '@/types';
@@ -8,7 +8,9 @@ import type { Profile, UserRole } from '@/types';
 async function fetchProfile(userId: string): Promise<Profile> {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, role, full_name, phone, avatar_url, coaching_type_id, created_at')
+    .select(
+      'id, role, full_name, phone, avatar_url, coaching_type_id, work_start_hour, work_end_hour, created_at',
+    )
     .eq('id', userId)
     .single();
   if (error) throw error;
@@ -19,6 +21,8 @@ async function fetchProfile(userId: string): Promise<Profile> {
     phone: data.phone,
     avatarUrl: data.avatar_url,
     coachingTypeId: data.coaching_type_id,
+    workStartHour: data.work_start_hour,
+    workEndHour: data.work_end_hour,
     createdAt: data.created_at,
   };
 }
@@ -46,6 +50,16 @@ export function useUpdateProfile() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updateProfile,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['profile'] });
+    },
+  });
+}
+
+export function useUpdateWorkingHours() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateWorkingHours,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['profile'] });
     },

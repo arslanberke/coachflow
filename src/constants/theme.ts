@@ -5,7 +5,7 @@ import { useColorScheme } from 'react-native';
  * Keep these values in sync with `src/global.css` and `tailwind.config.js`.
  */
 export const Colors = {
-  primary: '#0A84FF',
+  primary: '#F97316',
   background: '#F5F5F7',
   surface: '#FFFFFF',
   ink: '#1C1C1E',
@@ -18,7 +18,7 @@ export const Colors = {
 export type ThemeColors = Record<keyof typeof Colors, string>;
 
 export const DarkColors: ThemeColors = {
-  primary: '#0A84FF',
+  primary: '#F97316',
   background: '#000000',
   surface: '#1C1C1E',
   ink: '#F5F5F7',

@@ -30,6 +30,23 @@ export function isSameDay(a: Date, b: Date): boolean {
   );
 }
 
+/** First day 00:00 of the month containing `date`. */
+export function startOfMonth(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+
+export function addMonths(date: Date, months: number): Date {
+  return new Date(date.getFullYear(), date.getMonth() + months, 1);
+}
+
+export function formatMonthYear(date: Date): string {
+  return date.toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
+}
+
+export function formatWeekdayNarrow(date: Date): string {
+  return date.toLocaleDateString(locale(), { weekday: 'narrow' });
+}
+
 export function formatTime(iso: string): string {
   return new Date(iso).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 }

@@ -1,5 +1,7 @@
 import { ActivityIndicator, Pressable, Text } from 'react-native';
 
+import { Colors } from '@/constants/theme';
+
 type ButtonVariant = 'primary' | 'secondary' | 'danger';
 
 interface ButtonProps {
@@ -35,10 +37,10 @@ export function Button({
     <Pressable
       onPress={onPress}
       disabled={isDisabled}
-      className={`h-14 items-center justify-center rounded-button active:opacity-80 ${containerStyles[variant]} ${isDisabled ? 'opacity-50' : ''}`}
+      className={`h-14 items-center justify-center rounded-button shadow-sm active:opacity-80 ${containerStyles[variant]} ${isDisabled ? 'opacity-50' : ''}`}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'secondary' ? '#0A84FF' : '#FFFFFF'} />
+        <ActivityIndicator color={variant === 'secondary' ? Colors.primary : '#FFFFFF'} />
       ) : (
         <Text className={`text-base font-semibold ${labelStyles[variant]}`}>{title}</Text>
       )}
