@@ -7,6 +7,7 @@ import { supabase } from '@/services/supabase';
 import { useAuthStore } from '@/store/auth-store';
 
 interface NotificationRow {
+  type: string;
   title: string;
   body: string;
   data: Record<string, unknown>;
@@ -36,6 +37,9 @@ export function useRealtimeUpdates() {
           void queryClient.invalidateQueries({ queryKey: ['notifications'] });
           if (payload.eventType === 'INSERT') {
             const row = payload.new as unknown as NotificationRow;
+            if (row?.type === 'student_linked') {
+              void queryClient.invalidateQueries({ queryKey: ['students'] });
+            }
             if (row?.title && Platform.OS !== 'web') {
               void Notifications.scheduleNotificationAsync({
                 content: {
