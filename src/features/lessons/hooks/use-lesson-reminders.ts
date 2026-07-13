@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { useEffect, useMemo } from 'react';
+import { Platform } from 'react-native';
 
 import { useLessons } from '@/features/lessons/hooks/use-lessons';
 import { useProfile } from '@/features/profile/hooks/use-profile';
@@ -16,7 +17,8 @@ const REMINDER_ID_PREFIX = 'lesson-reminder-';
  * cancellations, reschedules). Cancelled notifications are cleaned up
  * automatically.
  *
- * Works for both coaches and students.
+ * Works for both coaches and students. No-op on web, where
+ * expo-notifications does not support scheduled local notifications.
  */
 export function useLessonReminders() {
   const { t } = useI18n();
@@ -35,6 +37,7 @@ export function useLessonReminders() {
   const confirmedKey = confirmed.map((l) => l.id + l.startsAt).join(',');
 
   useEffect(() => {
+    if (Platform.OS === 'web') return;
     let cancelled = false;
 
     (async () => {
