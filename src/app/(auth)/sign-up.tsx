@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -40,9 +41,14 @@ export default function SignUpScreen() {
 
   return (
     <Screen>
-      <View className="pt-24">
-        <Text className="mb-2 text-4xl font-bold text-ink">{t('auth.createAccount')}</Text>
-        <Text className="mb-10 text-base text-ink-secondary">{t('auth.joinTagline')}</Text>
+      <View className="pt-16">
+        <View className="mb-8 items-center">
+          <View className="mb-4 h-20 w-20 items-center justify-center rounded-3xl bg-primary shadow-md">
+            <Ionicons name="barbell" size={40} color="#FFFFFF" />
+          </View>
+          <Text className="mb-1 text-4xl font-bold text-ink">{t('auth.createAccount')}</Text>
+          <Text className="text-base text-ink-secondary">{t('auth.joinTagline')}</Text>
+        </View>
 
         <Controller
           control={control}

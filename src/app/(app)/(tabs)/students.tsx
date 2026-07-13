@@ -6,9 +6,11 @@ import { Controller, useForm } from 'react-hook-form';
 import { Pressable, Text, View } from 'react-native';
 import { z } from 'zod';
 
+import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
+import { EmptyCard } from '@/components/ui/states';
 import { TextField } from '@/components/ui/text-field';
 import { ProgressLog } from '@/features/lessons/components/progress-log';
 import { useMyHistory } from '@/features/lessons/hooks/use-lessons';
@@ -125,15 +127,14 @@ export default function StudentsScreen() {
           <Text className="mb-4 text-3xl font-bold text-ink">{t('students.myCoaches')}</Text>
           {(coaches ?? []).map((coach) => (
             <Card key={coach.coachId} className="mb-2">
-              <Text className="text-lg font-semibold text-ink">{coach.coachName}</Text>
+              <View className="flex-row items-center gap-3">
+                <Avatar name={coach.coachName} />
+                <Text className="text-lg font-semibold text-ink">{coach.coachName}</Text>
+              </View>
             </Card>
           ))}
           {(coaches ?? []).length === 0 && (
-            <Card>
-              <Text className="text-base leading-6 text-ink-secondary">
-                {t('students.noCoach')}
-              </Text>
-            </Card>
+            <EmptyCard iconName="people-outline" message={t('students.noCoach')} />
           )}
 
           <StudentPackagesAndHistory enabled={Boolean(profile)} />
@@ -216,7 +217,8 @@ export default function StudentsScreen() {
           <Pressable key={student.id} onPress={() => router.push(`/student/${student.id}`)}>
             <Card className="mb-2">
               <View className="flex-row items-center justify-between">
-                <View className="flex-1">
+                <Avatar name={student.displayName} />
+                <View className="ml-3 flex-1">
                   <Text className="text-lg font-semibold text-ink">{student.displayName}</Text>
                   <Text className="text-sm text-ink-secondary">
                     {student.profileId
@@ -276,11 +278,7 @@ export default function StudentsScreen() {
         )}
 
         {(students ?? []).length === 0 && !showForm && (
-          <Card>
-            <Text className="text-base leading-6 text-ink-secondary">
-              {t('students.noStudents')}
-            </Text>
-          </Card>
+          <EmptyCard iconName="people-outline" message={t('students.noStudents')} />
         )}
       </View>
     </Screen>

@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { useThemeColors } from '@/constants/theme';
@@ -44,10 +45,24 @@ export function ErrorCard({
   );
 }
 
-/** Empty state card with an optional icon (emoji) and message. */
-export function EmptyCard({ message, icon }: { message: string; icon?: string }) {
+/** Empty state card with an optional icon (emoji or Ionicons name) and message. */
+export function EmptyCard({
+  message,
+  icon,
+  iconName,
+}: {
+  message: string;
+  icon?: string;
+  iconName?: keyof typeof Ionicons.glyphMap;
+}) {
+  const colors = useThemeColors();
   return (
-    <View className="items-center rounded-card bg-surface p-8 shadow-sm">
+    <View className="items-center rounded-card bg-surface p-8 shadow-md">
+      {iconName && (
+        <View className="mb-3 h-14 w-14 items-center justify-center rounded-full bg-primary-light">
+          <Ionicons name={iconName} size={28} color={colors.primary} />
+        </View>
+      )}
       {icon && <Text className="mb-2 text-4xl">{icon}</Text>}
       <Text className="text-center text-base leading-6 text-ink-secondary">{message}</Text>
     </View>
