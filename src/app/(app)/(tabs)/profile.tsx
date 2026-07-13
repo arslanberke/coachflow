@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { Screen } from '@/components/ui/screen';
 import { EditProfileForm } from '@/features/profile/components/edit-profile-form';
+import { WorkingHoursCard } from '@/features/profile/components/working-hours-card';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import { useI18n } from '@/lib/i18n';
 
@@ -26,7 +27,10 @@ export default function ProfileScreen() {
         </View>
 
         {profile ? (
-          <EditProfileForm profile={profile} />
+          <>
+            <EditProfileForm profile={profile} />
+            {profile.role === 'coach' && <WorkingHoursCard profile={profile} />}
+          </>
         ) : (
           <Text className="text-base text-ink-secondary">{t('common.loading')}</Text>
         )}

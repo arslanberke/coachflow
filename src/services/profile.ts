@@ -31,6 +31,22 @@ export async function updateProfile(params: UpdateProfileParams) {
   if (error) throw error;
 }
 
+/** Coach sets the working-hour range shown on the calendar day view. */
+export async function updateWorkingHours(params: {
+  userId: string;
+  workStartHour: number;
+  workEndHour: number;
+}) {
+  const { error } = await supabase
+    .from('profiles')
+    .update({
+      work_start_hour: params.workStartHour,
+      work_end_hour: params.workEndHour,
+    })
+    .eq('id', params.userId);
+  if (error) throw error;
+}
+
 /**
  * Uploads an avatar image to Supabase Storage and updates the profile's
  * avatar_url. The `avatars` bucket must exist in Supabase Storage (public).

@@ -23,6 +23,8 @@ export interface Profile {
   phone: string | null;
   avatarUrl: string | null;
   coachingTypeId: string | null;
+  workStartHour: number; // first working hour shown on the day view (0-23)
+  workEndHour: number; // exclusive end hour (1-24)
   createdAt: string;
 }
 

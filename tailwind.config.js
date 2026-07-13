@@ -8,8 +8,8 @@ module.exports = {
         // Brand palette. Theme-dependent tokens live as CSS variables in
         // src/global.css (light + dark values); brand accents stay fixed.
         primary: {
-          DEFAULT: '#0A84FF',
-          dark: '#0066CC',
+          DEFAULT: '#F97316',
+          dark: '#C2410C',
           light: 'rgb(var(--color-primary-light) / <alpha-value>)',
         },
         surface: 'rgb(var(--color-surface) / <alpha-value>)',

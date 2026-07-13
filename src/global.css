@@ -13,7 +13,7 @@
     --color-ink: 28 28 30;
     --color-ink-secondary: 110 110 115;
     --color-ink-tertiary: 174 174 178;
-    --color-primary-light: 229 241 255;
+    --color-primary-light: 255 237 213;
     --color-success-light: 228 248 234;
     --color-warning-light: 255 243 224;
   }
@@ -25,7 +25,7 @@
       --color-ink: 245 245 247;
       --color-ink-secondary: 174 174 178;
       --color-ink-tertiary: 110 110 115;
-      --color-primary-light: 12 42 79;
+      --color-primary-light: 70 35 10;
       --color-success-light: 16 61 32;
       --color-warning-light: 66 45 10;
     }

@@ -93,6 +93,19 @@ const en = {
     "You are not on any coach's student list yet. Ask your coach to add you with the email you signed up with.",
   'calendar.noLessonsWeek': 'No lessons this week.',
   'calendar.noLessonsWeekCoach': 'No lessons this week — publish an open slot above.',
+  'calendar.weekView': 'Week',
+  'calendar.monthView': 'Month',
+
+  'day.noSlots': 'No slots on this day.',
+  'day.open': 'Open',
+  'day.closed': 'Closed',
+  'day.openSlot': 'Open slot',
+
+  'workingHours.title': 'Working hours',
+  'workingHours.hint':
+    'The monthly calendar day view shows these hours — open a free hour with one tap.',
+  'workingHours.start': 'Start',
+  'workingHours.end': 'End',
 
   // Lesson statuses
   'status.available': 'Available',
@@ -344,6 +357,19 @@ const tr: Record<TranslationKey, string> = {
     'Henüz hiçbir koçun öğrenci listesinde değilsin. Koçundan, kayıt olduğun e-postayla seni eklemesini iste.',
   'calendar.noLessonsWeek': 'Bu hafta ders yok.',
   'calendar.noLessonsWeekCoach': 'Bu hafta ders yok — yukarıdan boş saat yayınla.',
+  'calendar.weekView': 'Hafta',
+  'calendar.monthView': 'Ay',
+
+  'day.noSlots': 'Bu günde saat yok.',
+  'day.open': 'Boş',
+  'day.closed': 'Kapalı',
+  'day.openSlot': 'Saati aç',
+
+  'workingHours.title': 'Mesai saatleri',
+  'workingHours.hint':
+    'Aylık takvimin gün görünümü bu saatleri gösterir — boş bir saati tek dokunuşla açabilirsin.',
+  'workingHours.start': 'Başlangıç',
+  'workingHours.end': 'Bitiş',
 
   'status.available': 'Boş',
   'status.requested': 'İstek var',
