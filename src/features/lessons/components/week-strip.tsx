@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Card } from '@/components/ui/card';
-import { addDays, formatWeekdayNarrow, isSameDay } from '@/lib/dates';
+import { addDays, formatWeekdayShort, isSameDay } from '@/lib/dates';
 import type { Lesson } from '@/types';
 
 interface WeekStripProps {
@@ -57,7 +57,7 @@ export function WeekStrip({ weekStart, lessons, selectedDay, onSelectDay }: Week
                   isSelected ? 'text-white' : 'text-ink-tertiary'
                 }`}
               >
-                {formatWeekdayNarrow(day)}
+                {formatWeekdayShort(day)}
               </Text>
               <Text
                 className={`text-sm font-semibold ${
