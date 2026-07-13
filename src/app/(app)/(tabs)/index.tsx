@@ -21,6 +21,7 @@ import {
     useMarkNotificationRead,
     useNotifications,
 } from '@/features/notifications/hooks/use-notifications';
+import { notificationText } from '@/features/notifications/lib/notification-text';
 import { CoachStatsCard } from '@/features/packages/components/coach-stats-card';
 import { EarningsHistoryCard } from '@/features/packages/components/earnings-history-card';
 import { useProfile } from '@/features/profile/hooks/use-profile';
@@ -167,22 +168,25 @@ export default function DashboardScreen() {
                 <Text className="mb-1 text-xs font-semibold uppercase text-ink-tertiary">
                   {t(`dashboard.group.${group}`)}
                 </Text>
-                {items.map((notification) => (
+                {items.map((notification) => {
+                  const text = notificationText(notification, t);
+                  return (
                   <Pressable
                     key={notification.id}
                     onPress={() => markRead.mutate(notification.id)}
                   >
                     <Card className="mb-2">
-                      <Text className="text-base font-semibold text-ink">{notification.title}</Text>
+                      <Text className="text-base font-semibold text-ink">{text.title}</Text>
                       <Text className="text-sm leading-5 text-ink-secondary">
-                        {notification.body}
+                        {text.body}
                       </Text>
                       <Text className="mt-1 text-xs text-ink-tertiary">
                         {t('dashboard.tapToMarkRead')}
                       </Text>
                     </Card>
                   </Pressable>
-                ))}
+                  );
+                })}
               </View>
             ))}
           </View>
