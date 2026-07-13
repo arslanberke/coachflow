@@ -7,8 +7,10 @@ import { Avatar } from '@/components/ui/avatar';
 import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { EmptyCard, ErrorCard, LoadingCard } from '@/components/ui/states';
+import { MiniMonthCard } from '@/features/lessons/components/mini-month-card';
 import { MyRequestCard } from '@/features/lessons/components/my-request-card';
 import { PendingRequestCard } from '@/features/lessons/components/pending-request-card';
+import { StudentProgressCard } from '@/features/lessons/components/student-progress-card';
 import { WeekSummaryCard } from '@/features/lessons/components/week-summary-card';
 import {
     useLessons,
@@ -102,6 +104,10 @@ export default function DashboardScreen() {
         {isCoach && profile && <EarningsHistoryCard />}
 
         {isCoach && profile && <WeekSummaryCard coachId={profile.id} />}
+
+        {!isCoach && profile && <StudentProgressCard />}
+
+        {profile && <MiniMonthCard coachId={lessonsCoachId} />}
 
         {isCoach && (requests ?? []).length > 0 && (
           <View className="mb-4">

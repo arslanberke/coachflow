@@ -136,10 +136,10 @@ export async function fetchCompletedThisMonth(coachId: string): Promise<number> 
 
 /** Coach writes or edits the note on one of their lessons. */
 export async function updateLessonNotes(lessonId: string, notes: string) {
-  const { error } = await supabase
-    .from('lessons')
-    .update({ notes: notes.trim() || null })
-    .eq('id', lessonId);
+  const { error } = await supabase.rpc('set_lesson_notes', {
+    p_lesson_id: lessonId,
+    p_notes: notes,
+  });
   if (error) throw error;
 }
 
