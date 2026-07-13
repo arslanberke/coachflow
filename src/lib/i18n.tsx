@@ -83,7 +83,7 @@ const en = {
   'dashboard.notifications': 'Notifications',
   'dashboard.tapToMarkRead': 'Tap to mark as read',
   'dashboard.next7Days': 'Next 7 days',
-  'dashboard.thisMonthCalendar': 'This month',
+  'dashboard.thisMonthCalendar': 'Monthly calendar',
   'dashboard.noUpcoming': 'No confirmed lessons in the next 7 days.',
 
   // Calendar
@@ -367,7 +367,7 @@ const tr: Record<TranslationKey, string> = {
   'dashboard.notifications': 'Bildirimler',
   'dashboard.tapToMarkRead': 'Okundu saymak için dokun',
   'dashboard.next7Days': 'Önümüzdeki 7 gün',
-  'dashboard.thisMonthCalendar': 'Bu ay',
+  'dashboard.thisMonthCalendar': 'Aylık takvim',
   'dashboard.noUpcoming': 'Önümüzdeki 7 günde onaylanmış ders yok.',
 
   'calendar.prev': '← Önceki',
